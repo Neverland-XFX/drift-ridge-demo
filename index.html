@@ -1,0 +1,3954 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#FF6B4A">
+  <title>Drift Ridge</title>
+  <style>
+* {
+  box-sizing: border-box;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --ink: #141824;
+  --panel: #202941;
+  --sun: #ffbf22;
+  --space: clamp(14px, 3.4vmin, 32px);
+  --button: clamp(48px, 8vmin, 64px);
+  --cut: clamp(12px, 2.3vmin, 19px);
+  color: white;
+  font: 900 16px/1.1 'Arial Black', 'Avenir Next', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+html, body, #game, #ui {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
+}
+
+body {
+  background: #FF6B4A;
+  overscroll-behavior: none
+}
+
+#game {
+  display: block
+}
+
+#ui {
+  pointer-events: none;
+  top: env(safe-area-inset-top);
+  height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  pointer-events: auto;
+  min-width: 44px;
+  min-height: 44px;
+  border: 3px solid var(--ink);
+  border-radius: var(--cut);
+  padding: 0 17px;
+  height: var(--button);
+  font: inherit;
+  font-weight: 900;
+  font-size: clamp(14px, 2.65vmin, 21px);
+  text-transform: uppercase;
+  letter-spacing: -.035em;
+  white-space: nowrap;
+  background: linear-gradient(#ffffff, #e3ebf5);
+  color: var(--ink);
+  box-shadow: inset 0 -4px #b1c2d9, 0 4px var(--ink), 0 7px 0 #14182438;
+  cursor: pointer;
+  transition: transform 100ms, filter 120ms;
+}
+
+button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px
+}
+
+@media (hover:hover) {
+  button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08)
+  }
+}
+
+button:active {
+  transform: translateY(3px) scale(.98)
+}
+
+button:disabled {
+  cursor: default;
+  filter: saturate(.38);
+  opacity: .68
+}
+
+button.primary {
+  background: linear-gradient(#FFDF54, #FFAF18);
+  box-shadow: inset 0 3px #fff1a1, inset 0 -4px #ef7f18, 0 4px var(--ink), 0 7px #14182444;
+}
+
+button.ad {
+  color: white;
+  text-shadow: 0 2px 1px #77340c87;
+  background: linear-gradient(#F59E0B, #D97706);
+  box-shadow: inset 0 2px #ffd87c, inset 0 -3px #ae490f, 0 3px var(--ink);
+  font-size: 14px;
+  padding: 0 12px;
+}
+
+button.square {
+  width: var(--button);
+  padding: 0
+}
+
+.icon {
+  height: 1.55em;
+  width: 1.55em;
+  flex-shrink: 0;
+  display: block
+}
+
+.square .icon {
+  width: 56%;
+  height: 56%
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px
+}
+
+.wallet, .tools, .homeBtn, .logo, .hint, .score, .status, .medals, .remaining {
+  position: absolute;
+}
+
+.wallet {
+  top: var(--space);
+  left: var(--space);
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.pill {
+  background: linear-gradient(#303952, #1b2034);
+  border: 2.5px solid var(--ink);
+  height: clamp(33px, 6.3vmin, 46px);
+  min-width: clamp(91px, 17vmin, 143px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(17px, 3.35vmin, 28px);
+  padding: 0 14px 0 6px;
+  border-radius: 40px;
+  box-shadow: inset 0 2px #ffffff24, 0 3px #14182459;
+  text-shadow: 0 2px #090b14;
+}
+
+.pill .icon {
+  height: 1.55em;
+  width: 1.55em;
+  margin-left: -10px
+}
+
+.pill.best {
+  min-width: 0;
+  font-size: clamp(15px, 2.8vmin, 23px);
+  height: clamp(30px, 5.3vmin, 41px)
+}
+
+.tools {
+  top: var(--space);
+  right: var(--space)
+}
+
+.garageBtn {
+  left: var(--space)
+}
+
+.dailyBtn {
+  right: var(--space)
+}
+
+.homeBtn {
+  bottom: calc(var(--space) + 5px)
+}
+
+.homeBtn .icon {
+  height: 1.83em;
+  width: 1.83em
+}
+
+.logo {
+  width: min(50vw, 83vh, 740px);
+  height: auto;
+  left: 50%;
+  top: clamp(18px, 4.2vh, 34px);
+  transform: translateX(-50%) rotate(-3deg);
+  opacity: .98;
+}
+
+.hint {
+  bottom: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: hoverHint 1.65s ease-in-out infinite;
+  gap: 14px;
+  filter: drop-shadow(0 4px 0 #13192f52);
+}
+
+@keyframes hoverHint {
+  50% {
+    translate: 0 -6px
+  }
+}
+
+.key {
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  height: clamp(38px, 6.7vmin, 56px);
+  border-radius: 12px;
+  font-size: clamp(15px, 2.8vmin, 24px);
+  box-shadow: 0 4px var(--ink), inset 0 -4px #c8d1df;
+  letter-spacing: .06em;
+  padding: 0 24px;
+  animation: tap 1.65s ease-in-out infinite;
+}
+
+.hint .icon {
+  height: clamp(48px, 9vmin, 68px);
+  width: auto;
+  animation: tap 1.65s ease-in-out infinite
+}
+
+.slash {
+  font-size: 32px;
+  text-shadow: 0 2px var(--ink);
+  -webkit-text-stroke: 1.5px var(--ink)
+}
+
+@keyframes tap {
+  0%, 28%, 62%, 100% {
+    transform: none
+  }
+
+  40%, 52% {
+    transform: translateY(4px) scale(.93)
+  }
+}
+
+.score {
+  left: 50%;
+  top: var(--space);
+  transform: translateX(-50%) skew(-9deg);
+  text-align: center;
+  font-size: clamp(32px, 7vmin, 66px);
+  line-height: 1;
+  letter-spacing: -.055em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .145em var(--ink);
+  text-shadow: 0 .095em var(--ink);
+}
+
+.score small {
+  font-size: .59em;
+  margin-left: 4px
+}
+
+.score b {
+  display: block;
+  color: #FFCC39;
+  font-size: .46em;
+  letter-spacing: 0;
+  margin-top: 7px
+}
+
+.status {
+  bottom: var(--space);
+  left: var(--space);
+  gap: 5px
+}
+
+.status .icon {
+  width: 36px;
+  height: 36px
+}
+
+.medals {
+  display: flex;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  padding: 6px 11px;
+  background: #192238ed;
+  gap: 12px;
+  font-size: 12px;
+  bottom: calc(var(--space) + var(--button) + 18px);
+  right: var(--space);
+}
+
+.medals span {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  color: #D6DFEC
+}
+
+.medals strong {
+  color: #FFD166
+}
+
+.medals .icon {
+  width: 25px;
+  height: 25px
+}
+
+.medals.live {
+  bottom: var(--space)
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #11153085;
+  pointer-events: auto;
+}
+
+.panel {
+  width: min(94%, 540px);
+  border-radius: 24px;
+  background: linear-gradient(145deg, #354363, #202941 52%);
+  border: 4px solid var(--ink);
+  box-shadow: inset 0 3px #FFFFFF35, 0 7px var(--ink), 0 18px 0 #14182438;
+  padding: clamp(13px, 3vmin, 24px);
+  display: grid;
+  gap: clamp(12px, 2.6vmin, 23px);
+  justify-items: center;
+  text-align: center;
+  animation: appear .16s ease-out;
+}
+
+@keyframes appear {
+  from {
+    transform: translateY(5px);
+    opacity: .45
+  }
+}
+
+.panel h1 {
+  margin: 0;
+  font-size: clamp(26px, 5.8vmin, 46px);
+  font-weight: 1000;
+  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: -.05em;
+  transform: skew(-9deg);
+  text-shadow: 0 4px #111727;
+}
+
+.gold {
+  color: #FFD256
+}
+
+.panel .primary {
+  min-width: 145px;
+  font-size: clamp(18px, 3.4vmin, 28px)
+}
+
+.results {
+  display: flex;
+  justify-content: space-evenly;
+  width: 100%;
+  background: #131a3099;
+  border-radius: 16px;
+  padding: 12px 2px
+}
+
+.results span {
+  display: grid;
+  gap: 5px;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: #AFC6E3;
+  letter-spacing: .06em
+}
+
+.results b {
+  font-size: clamp(20px, 4.5vmin, 34px);
+  color: white;
+  letter-spacing: -.04em
+}
+
+.results .row {
+  gap: 3px;
+  color: #FFD256
+}
+
+.results .icon {
+  width: 1.15em;
+  height: 1.15em
+}
+
+.actions {
+  flex-wrap: wrap
+}
+
+.boosters {
+  gap: 8px;
+  flex-wrap: wrap
+}
+
+.booster {
+  font-size: 12px;
+  height: 67px;
+  padding: 3px 10px 5px;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  background: #151d33;
+  color: white;
+  box-shadow: inset 0 2px #ffffff20, 0 3px var(--ink);
+}
+
+.booster>.icon {
+  width: 29px;
+  height: 29px
+}
+
+.booster .row {
+  gap: 2px
+}
+
+.booster.selected {
+  border-color: #FFCA35;
+  background: #4c4260
+}
+
+.boosters .ad {
+  height: 63px;
+  gap: 4px
+}
+
+.boosters .ad .icon {
+  width: 22px;
+  height: 22px
+}
+
+.ring {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: conic-gradient(white var(--left), #6c350a66 0);
+  display: grid;
+  place-items: center
+}
+
+.ring:after {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #D97706
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 10px
+}
+
+.panelHeader .square {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  min-height: 46px;
+  border-radius: 14px
+}
+
+.panelHeader .pill {
+  font-size: 17px;
+  min-width: auto;
+  height: 35px;
+  margin-left: auto
+}
+
+.shop {
+  width: min(95%, 870px);
+  gap: 14px;
+  padding: 17px 20px
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+  width: 100%
+}
+
+.tile {
+  width: 100%;
+  min-width: 0;
+  height: clamp(65px, 14vh, 102px);
+  border: 2px solid #141824;
+  padding: 0;
+  gap: 0;
+  border-radius: 13px;
+  background: linear-gradient(#687C9F, #394867);
+  color: white;
+  font-size: 11px;
+  box-shadow: 0 3px #141824;
+  display: grid;
+  grid-template-rows: 1fr 19px;
+  justify-items: center;
+  justify-content: stretch;
+}
+
+.tile.chosen {
+  border-color: #FFCE36;
+  background: linear-gradient(#AE7643, #5A4556);
+  box-shadow: 0 3px #9F5718
+}
+
+.tile canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: block
+}
+
+.tile .row {
+  gap: 3px
+}
+
+.tile .icon {
+  height: 14px;
+  width: 14px
+}
+
+.showcase {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  justify-content: center
+}
+
+.showcase canvas {
+  width: clamp(124px, 31vmin, 240px);
+  height: clamp(89px, 21vmin, 160px)
+}
+
+.model {
+  text-align: left
+}
+
+.model strong {
+  font-size: clamp(20px, 4.4vmin, 34px);
+  display: block;
+  letter-spacing: -.04em
+}
+
+.model small {
+  font-size: 13px;
+  color: #C0D0E9;
+  font-weight: 700
+}
+
+.model .row {
+  justify-content: flex-start;
+  margin-top: 10px
+}
+
+.model .primary, .model .ad {
+  min-height: 46px;
+  height: 46px;
+  font-size: 15px;
+  min-width: 115px
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  top: 19%;
+  transform: translateX(-50%) skew(-6deg);
+  color: white;
+  background: var(--ink);
+  border-radius: 12px;
+  padding: 10px 16px;
+  box-shadow: 0 4px #0003;
+  pointer-events: none;
+  font-size: clamp(13px, 2.6vmin, 20px);
+  white-space: nowrap;
+}
+
+#toast:empty {
+  display: none
+}
+
+@media (max-width:720px) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr)
+  }
+
+  .tile {
+    height: clamp(58px, 10vh, 83px)
+  }
+
+  .shop {
+    padding: 13px
+  }
+
+  .showcase {
+    gap: 4px;
+    flex-direction: column
+  }
+
+  .model {
+    text-align: center
+  }
+
+  .model .row {
+    justify-content: center
+  }
+
+  .model small {
+    font-size: 12px
+  }
+
+  .panelHeader h1 {
+    font-size: 23px
+  }
+
+  .pill {
+    gap: 5px
+  }
+
+  .tools {
+    gap: 7px
+  }
+
+  .homeBtn {
+    font-size: 14px;
+    padding: 0 12px;
+    gap: 6px
+  }
+
+  .hint {
+    bottom: 19%
+  }
+
+  .medals:not(.live) {
+    right: 50%;
+    transform: translateX(50%);
+    white-space: nowrap
+  }
+
+  .dailyOn .hint {
+    bottom: 28%
+  }
+
+  .logo {
+    width: 93vw;
+    top: 14%
+  }
+
+  .score {
+    top: calc(var(--space) + 63px)
+  }
+
+  .panel {
+    gap: 16px
+  }
+
+  .status .icon {
+    width: 26px;
+    height: 26px
+  }
+
+  .status {
+    gap: 2px
+  }
+
+  .boosters .ad {
+    height: 48px
+  }
+
+  .booster {
+    padding: 3px 8px
+  }
+}
+
+@media (max-height:600px) {
+  .panel {
+    gap: 11px;
+    padding: 12px
+  }
+
+  .tile {
+    height: clamp(50px, 13vh, 76px)
+  }
+
+  .shop {
+    gap: 10px
+  }
+
+  .showcase {
+    flex-direction: row
+  }
+
+  .model {
+    text-align: left
+  }
+
+  .grid {
+    grid-template-columns: repeat(8, 1fr);
+    gap: 5px
+  }
+
+  .logo {
+    top: clamp(18px, 4.2vh, 34px);
+    width: 48vw
+  }
+
+  .hint, .dailyOn .hint {
+    bottom: 9%
+  }
+
+  .score {
+    top: var(--space)
+  }
+}
+
+@media (max-height:450px) {
+  .panel h1 {
+    font-size: 23px
+  }
+
+  .panel {
+    padding: 9px;
+    gap: 8px
+  }
+
+  .results {
+    padding: 6px
+  }
+
+  .booster, .boosters .ad {
+    height: 47px;
+    display: flex
+  }
+
+  .showcase canvas {
+    height: 74px
+  }
+
+  .tile {
+    height: 48px
+  }
+
+  .shop {
+    gap: 7px
+  }
+
+  .model small {
+    display: none
+  }
+
+  .model .row {
+    margin-top: 3px
+  }
+
+  .logo {
+    width: 41vw
+  }
+}
+
+.flying {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.flying .icon {
+  width: 30px;
+  height: 30px
+}
+
+.perk {
+  display: block;
+  margin-top: 4px;
+  color: #FFCF53 !important
+}
+
+.boostDetails {
+  display: grid;
+  gap: 9px;
+  width: 100%
+}
+
+.boostDetails .row {
+  justify-content: flex-start;
+  padding: 7px 12px;
+  background: #141a30a6;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.boostDetails small {
+  margin-left: auto;
+  color: #FFC739
+}
+
+.tile {
+  grid-template-columns: minmax(0, 1fr)
+}
+
+.tile canvas {
+  min-width: 0
+}
+
+.summaryHeader h1 {
+  font-size: clamp(21px, 4.5vmin, 34px)
+}
+
+.summaryHeader .balance {
+  flex-shrink: 0
+}
+
+@media (max-width:420px) {
+  .summaryHeader h1 {
+    font-size: 20px
+  }
+
+  .boostDetails .row {
+    font-size: 12px
+  }
+
+  .model .primary, .model .ad {
+    min-width: 104px
+  }
+}
+
+@media (max-height:450px) {
+  .perk {
+    display: none
+  }
+
+  .boostDetails {
+    gap: 3px
+  }
+
+  .boostDetails .row {
+    padding: 3px 9px
+  }
+}
+
+</style>
+</head>
+<body>
+  <canvas id="game" aria-label="Drift Ridge"></canvas>
+  <main id="ui" aria-label="Game controls"></main>
+  <div id="toast" role="status"></div>
+  
+  
+  
+  
+  
+  
+  
+  
+
+<script>
+// Pure standalone / Pitch / itch.io adapter (zero external network calls).
+(() => {
+  'use strict';
+  const SAVE_KEY = 'nl_drift-ridge_save';
+  let memory = null;
+  let muteHandler = null;
+  let pauseHandler = null;
+
+  window.Platform = {
+    init: async () => {},
+    loadingStart: () => {},
+    loadingStop: () => {},
+    gameplayStart: () => {},
+    gameplayStop: () => {},
+    happytime: () => {},
+    saveData: (stateObj) => {
+      try {
+        const json = JSON.stringify(stateObj);
+        if (new Blob([json]).size >= 100000) return;
+        memory = json;
+        try { localStorage.setItem(SAVE_KEY, json); } catch {}
+      } catch {}
+    },
+    loadData: () => {
+      let raw = null;
+      try { raw = localStorage.getItem(SAVE_KEY) || memory; } catch { raw = memory; }
+      if (!raw) return null;
+      try { return typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return null; }
+    },
+    isAdsEnabled: () => false,
+    requestRewardedAd: (placementId, onReward, onDismiss) => {
+      if (typeof onDismiss === 'function') onDismiss();
+    },
+    requestMidgameAd: (onDone) => {
+      if (typeof onDone === 'function') onDone();
+    },
+    onMuteChange: (cb) => { muteHandler = cb; },
+    setPauseHandler: (cb) => { pauseHandler = cb; },
+    getDeviceType: () => {
+      if (typeof window === 'undefined') return 'desktop';
+      const touch = (navigator.maxTouchPoints || 0) > 0;
+      return (window.innerWidth < 768 || (touch && window.innerWidth < 1024)) ? 'mobile' : 'desktop';
+    }
+  };
+})();
+
+</script>
+<script>
+(function (root) {
+  'use strict';
+  const biomes = [
+    ['Sunset Ridge', 0, '#FF6B4A', '#FFD166', '#3D4856', '#E07A5F', '#9B4A38', '#FF9F1C', '#FFFFFF',
+      '#FFB703', '#FFF3B0', '#00E5FF'
+    ],
+    ['Neon Viaduct', 300, '#120A2A', '#3B1E6D', '#232946', '#392F5A', '#1A1433', '#FF2E93', '#00F5D4',
+      '#FFB703', '#FFF3B0', '#00F5D4'
+    ],
+    ['Alpine Peak', 650, '#1E6091', '#A9DEF9', '#DCE8F2', '#7DA2C4', '#4E6E8E', '#38BDF8', '#FFFFFF',
+      '#FFB703', '#FFF3B0', '#38BDF8'
+    ],
+    ['Magma Overpass', 1050, '#240B14', '#8F1D14', '#2B262B', '#5E2129', '#3A1016', '#FF5722', '#FFD60A',
+      '#FFD60A', '#FFFFFF', '#FF9100'
+    ]
+  ].map(([name, start, skyTop, skyBottom, top, left, right, curb, stripe, coin, glint, boost]) =>
+    ({
+      name,
+      start,
+      skyTop,
+      skyBottom,
+      top,
+      left,
+      right,
+      curb,
+      stripe,
+      coin,
+      glint,
+      boost
+    }));
+
+  // length, width and cabin height are in model units. Perks affect pickup or grip only.
+  const cars = [
+    ['Apex Hatch', 0, '#FF5024', '#FFFFFF', 106, 62, 23, 'Retro hot hatch • white smoke'],
+    ['Sunny Cab', 80, '#FFC21B', '#FFE976', 112, 62, 24, 'Checker taxi • roof light'],
+    ['Mint Coupe', 150, '#FF7794', '#FFB4D4', 112, 60, 19, 'Coral two-door • cherry blossoms'],
+    ['Turbo Van', 230, '#48B8FF', '#FFFFFF', 116, 67, 38, 'Wide sky-blue camper • extra roll'],
+    ['Metro Bus', 320, '#FF9317', '#FFDA74', 136, 65, 35, 'Orange school bus • long wheelbase'],
+    ['Baja Buggy', 420, '#E9AC58', '#FF7133', 96, 54, 24, 'Desert buggy • roll cage and sand'],
+    ['Rookie Cop', 540, '#F9FBFF', '#5389FF', 112, 62, 23, 'Patrol car • flashing light bar'],
+    ['Drift Truck', 680, '#B82736', '#00F5D4', 122, 66, 28, 'Muscle pickup • energy crate'],
+    ['Cyber Wedge', 840, '#B4BECF', '#00E5FF', 118, 67, 14, 'Silver wedge • laser tail'],
+    ['Blaze GT', 1020, '#ED2839', '#459CFF', 117, 69, 16, 'Fire red GT • twin blue flames'],
+    ['Frost Formula', 1220, '#8ADFFF', '#D5F8FF', 125, 37, 13, 'Open wheels • ice crystals'],
+    ['Gold Baron', 1450, '#F6B62C', '#FFE16E', 120, 56, 31, 'Vintage gold • stardust'],
+    ['Neon Samurai', 1700, '#6737AB', '#FF32C3', 115, 70, 20, 'Wide-body JDM • magenta trail'],
+    ['Mecha Rover', 2000, '#F57922', '#61FDFF', 114, 65, 28, 'Industrial crawler • twin glow tracks'],
+    ['Solar Hyper', 2350, '#F4F8FF', '#00DCCC', 122, 68, 15, 'Aurora white • active wing'],
+    ['Ridge Legend', 2800, '#A76721', '#FF6022', 124, 72, 17, 'Lava prototype • sparks and growl']
+  ].map(([name, price, color, trail, length, width, height, description], id) => ({
+    id,
+    name,
+    price,
+    color,
+    trail,
+    length,
+    width,
+    height,
+    description,
+    grip: id % 2 ? Math.ceil(id / 2) / 100 : 0,
+    pickup: id % 2 ? 0 : id / 200
+  }));
+  const boosters = [{
+      id: 'booster_shield',
+      name: 'Car Insurance',
+      price: 50
+    },
+    {
+      id: 'booster_double',
+      name: 'Double Score',
+      price: 40
+    },
+    {
+      id: 'booster_magnet',
+      name: 'Coin Magnet',
+      price: 45
+    }
+  ];
+  const daily = [{
+    distance: 250,
+    reward: 60
+  }, {
+    distance: 600,
+    reward: 120
+  }, {
+    distance: 1000,
+    reward: 250
+  }];
+  const achievements = [
+    { id: 'misses10', key: 'misses', target: 10, reward: 60, name: '10 Near Misses' },
+    { id: 'misses20', key: 'misses', target: 20, reward: 180, name: '20 Near Misses' },
+    { id: 'dist500', key: 'distance', target: 500, reward: 100, name: '500 m' },
+    { id: 'dist1000', key: 'distance', target: 1000, reward: 200, name: '1,000 m' },
+    { id: 'jumps20', key: 'jumps', target: 20, reward: 120, name: '20 jumps' },
+    { id: 'jumps50', key: 'jumps', target: 50, reward: 300, name: '50 jumps' }
+  ];
+  const physics = {
+    FIXED_DT: 1 / 120,
+    MAX_DT: 0.05,
+    K_STEER: 58.0,
+    OMEGA_MAX: 9.5,
+    SLIP_MAX: 0.384,
+    SLIP_GAIN: 0.045,
+    SLIP_RESPONSE: 14,
+    ROLL_MAX: 0.21,
+    ROLL_GAIN: 0.022,
+    SPEED_BASE: 5.2,
+    SPEED_GAIN: 0.0022,
+    SPEED_MAX: 9.4,
+    HALF_WIDTH: 0.85,
+    NARROW: 0.62,
+    COYOTE_SPACE: 0.14,
+    COYOTE_TIME: 0.075,
+    GRAVITY: -26,
+    JUMP: 8.2,
+    RAMP: 1.6,
+    GAP: 2.4,
+    BOOST_TIME: 1.8,
+    BOOST_MULT: 1.28,
+    BOOST_SHIELD: 0.4,
+    MAGNET: 2.6,
+    EDGE: 0.22,
+    SAVE_TIME: 0.15,
+    SAVE_SHIELD: 1.2,
+    REVIVE_SHIELD: 1.5,
+    RESTART_LOCK: 0.35
+  };
+  const config = {
+    biomes,
+    cars,
+    boosters,
+    daily,
+    achievements,
+    distanceCheckpoint: 150,
+    physics,
+    ...physics,
+    biomeIndex: d => d < 300 ? 0 : d < 650 ? 1 : d < 1050 ? 2 : (3 + Math.floor((d - 1050) / 450)) % 4
+  };
+  root.DriftConfig = config;
+  if (typeof module !== 'undefined') module.exports = config;
+})(globalThis);
+
+</script>
+<script>
+(function (root) {
+  'use strict';
+  const C = root.DriftConfig || require('./config.js');
+
+  function mulberry32(seed) {
+    return function random() {
+      let a = seed = (seed + 0x6D2B79F5) | 0;
+      a = Math.imul(a ^ (a >>> 15), a | 1);
+      a ^= a + Math.imul(a ^ (a >>> 7), a | 61);
+      return ((a ^ (a >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function dailySeed(date = new Date()) {
+    return Number(date.toISOString().slice(0, 10).replace(/-/g, ''));
+  }
+  // Keep an integer lattice in tenths. Only convert to world coordinates at output.
+  // Quantizing the fractional part to a common binary grid ensures subtracting
+  // adjacent coordinates gives exactly 1 even when crossing a power of two.
+  const world = tenths => Math.round(tenths / 10 * 4294967296) / 4294967296;
+  class TrackGenerator {
+    constructor(seed = dailySeed()) {
+      this.seed = seed;
+      this.random = mulberry32(seed);
+      this.queue = [];
+      this.x10 = this.y10 = this.index = this.run = 0;
+      this.axis = 'y';
+      this.nextJump = 86;
+      this.nextNarrow = 158;
+      this.nextBoost = 228;
+      this.nextGold = 104;
+    }
+    int(lo, hi) {
+      return lo + Math.floor(this.random() * (hi - lo + 1));
+    }
+    straight() {
+      const d = (this.x10 + this.y10) / 10;
+      const biome = C.biomeIndex(d);
+      const axis = this.axis,
+        dx = +(axis === 'x'),
+        dy = 1 - dx;
+      let length = [1, 5, 4, 5][this.run] || this.int(d < 300 ? 5 : 4, d < 300 ? 9 : 7);
+      let ramp = -1,
+        bridge = 0,
+        pad = -1;
+      if (d >= this.nextJump) {
+        ramp = 4;
+        length = 14;
+        this.nextJump = d + this.int(52, biome === 2 ? 68 : 96);
+      } else if (d >= this.nextNarrow) {
+        bridge = this.int(4, 7);
+        length = bridge + 5;
+        this.nextNarrow = d + this.int(48, 82);
+      } else if (d >= this.nextBoost) {
+        pad = 3;
+        length = 10;
+        this.nextBoost = d + this.int(60, 94);
+      }
+      for (let j = this.run ? 1 : 0; j <= length; j++) {
+        const landing = ramp > 0 && j === ramp + 1;
+        const delta = j === 0 ? 0 : landing ? 24 : 10;
+        this.x10 += dx * delta;
+        this.y10 += dy * delta;
+        const narrow = j >= 3 && j < 3 + bridge;
+        const turn = j === length;
+        const tile = {
+          index: this.index++,
+          x10: this.x10,
+          y10: this.y10,
+          x: world(this.x10),
+          y: world(this.y10),
+          distance: (this.x10 + this.y10) / 10,
+          axis,
+          dx,
+          dy,
+          turn,
+          out: turn ? (dx ? 'y' : 'x') : axis,
+          halfWidth: this.run < 2 ? C.HALF_WIDTH * 1.25 : landing ? 1.06 : narrow ? C.NARROW : C
+            .HALF_WIDTH,
+          type: turn ? 'turn' : landing ? 'landing' : j === ramp ? 'ramp' : narrow ? 'narrow' : j ===
+            pad ? 'boost' : 'normal',
+          ramp: j === ramp,
+          landing,
+          narrow,
+          boost: j === pad,
+          coins: []
+        };
+        const coin = (along, across = 0, kind = 'coin', z = 0.32) => tile.coins.push({
+          x: tile.x + dx * along + dy * across,
+          y: tile.y + dy * along + dx * across,
+          z,
+          kind,
+          taken: false
+        });
+        if (!this.run && turn) {
+          coin(-0.04, 0.95, 'guide');
+          coin(0, 2.08, 'guide');
+          coin(0, 3.21, 'guide');
+        } else if (tile.ramp) {
+          tile.gap = C.GAP;
+          for (const f of [0.18, 0.5, 0.82]) {
+            const speed = Math.min(C.SPEED_BASE + C.SPEED_GAIN * tile.distance, C.SPEED_MAX);
+            const flight = (C.JUMP + Math.sqrt(C.JUMP ** 2 - 2 * C.GRAVITY * .32)) / -C.GRAVITY;
+            const t = f * flight;
+            coin(speed * t, 0, 'air', .64 + C.JUMP * t + C.GRAVITY * t * t / 2);
+          }
+        } else if (turn && tile.distance >= this.nextGold) {
+          const n = this.int(4, 6);
+          tile.gold = true;
+          for (let i = 0; i < n; i++) {
+            const t = i / (n - 1) * Math.PI / 2;
+            coin(0.64 * Math.sin(t), -0.64 * Math.cos(t), 'gold');
+          }
+          this.nextGold = tile.distance + this.int(15, biome === 3 ? 24 : 42);
+        } else if (this.run >= 2 && !turn && !landing && !tile.boost && j % 3 !== 0 && j < length - 1 && (
+            ramp < 0 || j > ramp + 5)) {
+          coin(0);
+        }
+        this.queue.push(tile);
+      }
+      this.axis = dx ? 'y' : 'x';
+      this.run++;
+    }
+    generate(count, seed) {
+      if (seed !== undefined) return TrackGenerator.generate(count, seed);
+      const result = [];
+      while (result.length < count) {
+        if (!this.queue.length) this.straight();
+        result.push(this.queue.shift());
+      }
+      return result;
+    }
+    static generate(count = 1000, seed = dailySeed()) {
+      const tiles = new TrackGenerator(seed).generate(count);
+      // Standalone finite courses cannot end halfway through a mandatory feature.
+      // In the live stream queued tiles carry across refill boundaries unchanged.
+      for (let i = Math.max(0, count - 7); i < count; i++) {
+        const tile = tiles[i];
+        let remove = tile.ramp && i + 4 >= count || tile.boost && i + 3 >= count;
+        if (tile.narrow && !tiles[i - 1]?.narrow && i + 3 >= count) {
+          for (let j = i; j < count && tiles[j].narrow; j++) {
+            Object.assign(tiles[j], {
+              type: 'normal',
+              narrow: false,
+              halfWidth: C.HALF_WIDTH
+            });
+          }
+        }
+        if (!remove) continue;
+        if (tile.ramp) {
+          for (let j = i + 1; j < count; j++) {
+            const t = tiles[j];
+            t.x10 -= tile.dx * 14;
+            t.y10 -= tile.dy * 14;
+            t.x = world(t.x10);
+            t.y = world(t.y10);
+            t.distance = (t.x10 + t.y10) / 10;
+            t.landing = false;
+            t.halfWidth = C.HALF_WIDTH;
+            t.type = 'normal';
+            t.coins = [];
+          }
+        }
+        delete tile.gap;
+        Object.assign(tile, {
+          ramp: false,
+          boost: false,
+          type: 'normal',
+          coins: []
+        });
+      }
+      return tiles;
+    }
+  }
+  const track = {
+    TrackGenerator,
+    mulberry32,
+    dailySeed,
+    generate: TrackGenerator.generate
+  };
+  root.DriftTrack = track;
+  if (typeof module !== 'undefined') module.exports = track;
+})(globalThis);
+
+</script>
+<script>
+(function (root) {
+  'use strict';
+  class AudioEngine {
+    constructor(platform = root.Platform) {
+      this.scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+      this.lastCoin = -1;
+      this.index = 0;
+      this.muted = this.ad = this.hidden = false;
+      platform?.onMuteChange(value => this.setMutedByAd(value));
+    }
+    unlock() {
+      const Context = root.AudioContext || root.webkitAudioContext;
+      if (!Context) return;
+      try {
+        if (!this.ctx) this.init(new Context());
+        if (this.ctx?.state !== 'running') this.ctx?.resume().catch(() => {});
+      } catch {
+        this.ctx = null;
+      }
+    }
+    init(ctx) {
+      this.ctx = ctx;
+      this.master = ctx.createGain();
+      this.master.connect(ctx.destination);
+      this.volume();
+      this.engine = ctx.createGain();
+      this.engine.gain.value = 0;
+      this.engine.connect(this.master);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 650;
+      filter.connect(this.engine);
+      this.osc = ['sawtooth', 'triangle'].map(type => {
+        const o = ctx.createOscillator();
+        o.type = type;
+        o.connect(filter);
+        o.start();
+        return o;
+      });
+      this.buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const samples = this.buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+      const noise = ctx.createBufferSource();
+      noise.buffer = this.buffer;
+      noise.loop = true;
+      this.band = ctx.createBiquadFilter();
+      this.band.type = 'bandpass';
+      this.band.Q.value = 4.5;
+      this.screech = ctx.createGain();
+      this.screech.gain.value = 0;
+      noise.connect(this.band).connect(this.screech).connect(this.master);
+      noise.start();
+    }
+    setMuted(value) {
+      this.muted = value;
+      this.volume();
+    }
+    setMutedByAd(value) {
+      this.ad = value;
+      this.volume();
+    }
+    setHidden(value) {
+      this.hidden = value;
+      this.volume();
+    }
+    volume() {
+      if (!this.ctx) return;
+      const gain = this.master.gain;
+      gain.cancelScheduledValues(this.ctx.currentTime);
+      gain.setValueAtTime(this.ad || this.muted || this.hidden ? 0 : 0.58, this.ctx.currentTime);
+    }
+    update(game) {
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime,
+        c = game.car;
+      const slip = Math.min(1, Math.abs(c.slip) / 0.384);
+      const playing = game.state === 'PLAYING';
+      const f = Math.min(210, 75 + c.speed * 9.8 + slip * 38);
+      this.osc[0].frequency.setTargetAtTime(f, t, 0.042);
+      this.osc[1].frequency.setTargetAtTime(game.carId === 15 ? Math.max(75, f / 2) : Math.min(f * 1.012,
+        210), t, 0.048);
+      this.engine.gain.setTargetAtTime(playing ? (c.airborne ? 0.026 : 0.064) : game.state === 'IDLE' ?
+        0.016 : 0, t, 0.04);
+      this.band.frequency.setTargetAtTime(1200 + 1200 * slip, t, 0.018);
+      this.screech.gain.setTargetAtTime(playing && !c.airborne ? slip * 0.23 : 0, t, 0.016);
+    }
+    tone(f, end, duration, volume = 0.2, delay = 0, type = 'sine', fm = false) {
+      const ctx = this.ctx;
+      const start = ctx.currentTime + delay;
+      const oscillator = ctx.createOscillator(),
+        gain = ctx.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(f, start);
+      oscillator.frequency.exponentialRampToValueAtTime(end, start + duration);
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(volume, start + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      oscillator.connect(gain).connect(this.master);
+      if (fm) {
+        const mod = ctx.createOscillator(),
+          depth = ctx.createGain();
+        mod.frequency.value = f * 2;
+        depth.gain.setValueAtTime(f * 0.6, start);
+        depth.gain.exponentialRampToValueAtTime(0.1, start + duration);
+        mod.connect(depth).connect(oscillator.frequency);
+        mod.start(start);
+        mod.stop(start + duration);
+      }
+      oscillator.start(start);
+      oscillator.stop(start + duration);
+    }
+    whoosh(from, to, duration, gain) {
+      const ctx = this.ctx,
+        t = ctx.currentTime;
+      const noise = ctx.createBufferSource(),
+        filter = ctx.createBiquadFilter(),
+        env = ctx.createGain();
+      noise.buffer = this.buffer;
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(from, t);
+      filter.frequency.exponentialRampToValueAtTime(to, t + duration);
+      env.gain.setValueAtTime(0, t);
+      env.gain.linearRampToValueAtTime(gain, t + 0.045);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+      noise.connect(filter).connect(env).connect(this.master);
+      noise.start(t);
+      noise.stop(t + duration);
+    }
+    event(name) {
+      if (!this.ctx || this.muted || this.ad) return;
+      switch (name) {
+        case 'coin': {
+          const t = this.ctx.currentTime;
+          this.index = t - this.lastCoin > 0.8 ? 0 : (this.index + 1) % 6;
+          this.lastCoin = t;
+          const f = this.scale[this.index];
+          this.tone(f, f, 0.32, 0.18, 0, 'sine', true);
+          break;
+        }
+        case 'near':
+        case 'bonus':
+        case 'unlock':
+        case 'double':
+          this.scale.slice(name === 'near' ? 3 : 0).forEach((f, i) => this.tone(f, f, 0.36, 0.21, 0.058 * i,
+            'sine', true));
+          break;
+        case 'jump':
+          this.whoosh(620, 3700, 0.62, 0.34);
+          break;
+        case 'land':
+          this.tone(60, 42, 0.32, 0.55);
+          this.whoosh(860, 120, 0.23, 0.44);
+          break;
+        case 'launch':
+        case 'boost':
+          this.whoosh(180, 2700, 0.56, 0.45);
+          this.tone(95, 530, 0.56, 0.18, 0, 'triangle');
+          break;
+        case 'shield':
+          this.whoosh(6000, 800, 0.38, 0.4);
+          for (let i = 0; i < 8; i++) this.tone(1800 + i * 337, 900 + i * 210, 0.38, 0.067, 0.014 * i);
+          break;
+        case 'crash':
+          this.whoosh(1800, 80, 0.78, 0.6);
+          this.tone(360, 45, 0.6, 0.24, 0, 'triangle');
+          break;
+        case 'click':
+          this.tone(470, 795, 0.11, 0.12);
+          break;
+      }
+    }
+  }
+  root.DriftAudio = {
+    AudioEngine
+  };
+  if (typeof module !== 'undefined') module.exports = root.DriftAudio;
+})(globalThis);
+
+</script>
+<script>
+(function (root) {
+  'use strict';
+  const C = root.DriftConfig || require('./config.js');
+  const T = root.DriftTrack || require('./track.js');
+  const TAU = Math.PI * 2,
+    COS = 0.8660254,
+    INK = '#141824';
+  const clamp = n => Math.min(1, Math.max(0, n));
+
+  function mix(a, b, t) {
+    if (t <= 0) return a;
+    if (t >= 1) return b;
+    const x = parseInt(a.slice(1), 16),
+      y = parseInt(b.slice(1), 16);
+    const ch = s => Math.round((x >> s & 255) * (1 - t) + (y >> s & 255) * t);
+    return '#' + (0x1000000 + ch(16) * 65536 + ch(8) * 256 + ch(0)).toString(16).slice(1);
+  }
+
+  function tint(color, value) {
+    return mix(color, value > 0 ? '#FFFFFF' : '#080B24', Math.abs(value));
+  }
+
+  function poly(ctx, points, fill, stroke, width = 1, close = true) {
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(...points[i]);
+    if (close) ctx.closePath();
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = width;
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+    }
+  }
+
+  function line(ctx, points, color, width = 1) {
+    poly(ctx, points, null, color, width, false);
+  }
+
+  function oval(ctx, x, y, rx, ry, fill, stroke, w = 1) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), 0, 0, TAU);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) {
+      ctx.lineWidth = w;
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+    }
+  }
+
+  function gradient(ctx, y1, y2, ...colors) {
+    const grad = ctx.createLinearGradient(0, y1, 0, y2);
+    colors.forEach((color, i) => grad.addColorStop(i / (colors.length - 1), color));
+    return grad;
+  }
+
+  function star(ctx, x, y, r, color) {
+    poly(ctx, [
+      [x, y - r * 1.3],
+      [x + r * .21, y - r * .2],
+      [x + r, y],
+      [x + r * .21, y + r * .2],
+      [x, y + r * 1.3],
+      [x - r * .21, y + r * .2],
+      [x - r, y],
+      [x - r * .21, y - r * .2]
+    ], color);
+  }
+
+  function project(x, y, z, cx, cy, cz, s, w, h) {
+    return [0.5 * w + (x - cx - y + cy) * s * COS, 0.62 * h - (x - cx + y - cy) * s * 0.5 - (z - cz) * s];
+  }
+  // The coast is painted in a height-normalized space to keep landmarks legible.
+  function coast(ctx, w, h, time, scroll, p, biome, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const unit = h / 700,
+      W = w / unit;
+    ctx.scale(unit, unit);
+    const night = biome === 1,
+      ice = biome === 2,
+      lava = biome === 3;
+    const horizon = ice ? 390 : 317;
+    const sunX = W * .215 - scroll * .21,
+      sunY = 205;
+    let rng = T.mulberry32(164);
+    const wrap = (x, len) => (x % len + len) % len;
+    const sun = night ? '#FF5CB5' : lava ? '#FF913C' : '#FFFBCB';
+    const glow = ctx.createRadialGradient(sunX, sunY, 25, sunX, sunY, 270);
+    glow.addColorStop(0, sun + 'D0');
+    glow.addColorStop(.5, sun + '36');
+    glow.addColorStop(1, sun + '00');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, horizon);
+    if (night || lava) {
+      for (let i = 0; i < 80; i++) {
+        const x = rng() * W,
+          y = rng() * horizon;
+        star(ctx, x, y, (1.4 + Math.sin(time * 1.8 + i)) * rng(), sun + 'CC');
+      }
+    }
+    oval(ctx, sunX, sunY, 71, 71, sun + '24');
+    oval(ctx, sunX, sunY, 62, 62, sun + '59');
+    oval(ctx, sunX, sunY, 55, 55, sun);
+    for (let i = 0; i < 6; i++) {
+      const y = sunY + 10 + i * 8;
+      const r = Math.sqrt(55 * 55 - (y - sunY) ** 2);
+      ctx.fillStyle = night ? '#361A5E' : p.skyBottom + '90';
+      ctx.fillRect(sunX - r, y, 2 * r, i * .65 + 1);
+    }
+    // Broad, wind-swept cloud banks and tiny sunlit wisps.
+    for (let i = 0; i < 15; i++) {
+      const x = wrap(rng() * (W + 400) + time * (i % 3 + 1) - scroll * .38, W + 400) - 200;
+      const y = 42 + rng() * 222,
+        s = .3 + rng() * .92;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s * .74);
+      const light = night ? '#B67AEE2B' : lava ? '#FF926138' : '#FFF7D876';
+      poly(ctx, [
+        [-110, 0],
+        [-59, -6],
+        [-45, -16],
+        [-22, -15],
+        [-9, -28],
+        [27, -30],
+        [50, -12],
+        [75, -10],
+        [83, -4],
+        [150, 0]
+      ], light);
+      line(ctx, [
+        [-86, 7],
+        [49, 7]
+      ], light, 3);
+      line(ctx, [
+        [71, 6],
+        [109, 6]
+      ], light, 1.6);
+      ctx.restore();
+    }
+    const palettes = [
+      ['#F18B65', '#CD6266', '#87456A', '#FEAD74', '#4FA5BA', '#196593'],
+      ['#573087', '#391E62', '#1A163C', '#9142D8', '#3A2470', '#121436'],
+      ['#CEE7FF', '#91B4D4', '#497DAD', '#F7FBFF', '#A8CDED', '#5485B0'],
+      ['#A73B29', '#722036', '#431835', '#FA792F', '#B42A1E', '#491127']
+    ][biome];
+    const [far, middle, near, sea1, sea2, sea3] = palettes;
+    for (let layer = 0; layer < 3; layer++) {
+      const width = ice ? 185 : night ? 46 : 143;
+      const off = scroll * (layer + 1) * .45;
+      for (let i = -4; i < W / width + 4; i++) {
+        const x = i * width - off;
+        const top = horizon - (ice ? 125 : 54) - rng() * (ice ? 160 : night ? 192 : 80) + layer * 36;
+        const color = palettes[layer];
+        if (night) {
+          ctx.fillStyle = color;
+          ctx.fillRect(x, top, width + 1, horizon - top);
+          ctx.fillRect(x + 9, top - 17, width - 23, 19);
+          ctx.fillRect(x + 18, top - 36, 2, 23);
+          ctx.fillStyle = layer === 1 ? '#FF6AD5' : '#83CAF8';
+          for (let a = x + 5; a < x + width - 5; a += 10)
+            for (let b = top + 7; b < horizon; b += 12)
+              if (rng() < .26) ctx.fillRect(a, b, 5, 3);
+        } else {
+          const base = horizon + 1;
+          const pts = [
+            [x - width * .73, base],
+            [x - width * .16, top + 37],
+            [x, top],
+            [x + width * .18, top + 8],
+            [x + width * .35, top + 38],
+            [x + width * 1.15, base]
+          ];
+          poly(ctx, pts, color);
+          poly(ctx, [pts[2], pts[3], pts[4], pts[5],
+            [x + width * .55, base],
+            [x + 9, top + 38]
+          ], tint(color, -0.11));
+          if (ice || lava) poly(ctx, [
+            [x - width * .31, top + 64], pts[2], pts[3],
+            [x + width * .48, top + 56],
+            [x + width * .22, top + 35],
+            [x + width * .18, top + 59],
+            [x, top + 26]
+          ], ice ? '#F2FCFF' : '#FF743B');
+        }
+      }
+    }
+    ctx.fillStyle = gradient(ctx, horizon, 700, sea1, sea2, sea3);
+    ctx.fillRect(0, horizon, W, 700 - horizon);
+    ctx.fillStyle = sun + '80';
+    ctx.fillRect(0, horizon, W, 2);
+    for (let i = 0; i < 250; i++) {
+      const depth = rng() ** 1.6;
+      const y = horizon + depth * (700 - horizon);
+      const x = wrap(rng() * (W + 130) - scroll * (2 + depth * 3) + Math.sin(time + i) * 6, W + 130) - 65;
+      const len = (6 + rng() * 83) * (.55 + depth);
+      ctx.fillStyle = i % 3 ? sun + '32' : near + '24';
+      ctx.fillRect(x, y, len, 1 + depth * 3);
+    }
+    for (let i = 0; i < 66; i++) {
+      const y = rng() ** 2,
+        width = (1 - y * .65) * (8 + rng() * 84);
+      const x = sunX + (rng() - .5) * (135 + y * 180) + Math.sin(time * 1.6 + i) * 6;
+      ctx.fillStyle = i % 3 ? sun + 'A0' : sea1;
+      ctx.fillRect(x - width / 2, horizon + y * 286, width, 2 + 2 * y);
+    }
+    if (!night && !lava) {
+      for (let i = 0; i < 5; i++) {
+        const x = W * .088 + i * 28 - scroll * .48 + Math.sin(time * .5 + i) * 5;
+        const y = 141 + Math.cos(i * 1.8) * 11 + i * 4;
+        const dy = 3 + Math.sin(time * 3 + i) * 2;
+        line(ctx, [
+          [x - 8, y - dy],
+          [x - 3, y - 2],
+          [x, y + 1],
+          [x + 4, y - 3],
+          [x + 9, y - dy - 1]
+        ], near, 1.8);
+      }
+      for (let i = 0; i < 3; i++) {
+        const x = (i === 0 ? .28 : i === 1 ? .12 : .83) * W - scroll * 2.2 + Math.sin(time * .35 + i) * 5;
+        const y = horizon + 51 + i * 45 + Math.sin(time * 1.5 + i) * 1.4;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(.52 + i * .22, .52 + i * .22);
+        oval(ctx, 0, 1, 39, 2, '#FFFECCA0');
+        poly(ctx, [
+          [-22, -8],
+          [27, -8],
+          [16, 0],
+          [-14, 0]
+        ], near);
+        poly(ctx, [
+          [-17, -12],
+          [1, -47],
+          [1, -12]
+        ], '#FFF6D9');
+        poly(ctx, [
+          [5, -38],
+          [23, -12],
+          [5, -12]
+        ], '#FF8A5E');
+        ctx.restore();
+      }
+    }
+
+    function palm(x, y, k) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(k, k);
+      const trunk = [
+        [0, 4],
+        [-7, -40],
+        [-4, -84],
+        [2, -111],
+        [0, -76],
+        [1, -34],
+        [9, 4]
+      ];
+      poly(ctx, trunk, near);
+      for (let i = 0; i < 7; i++) {
+        const a = -2.9 + i * .48;
+        const dx = 60 * Math.cos(a),
+          dy = 42 * Math.sin(a) + 22;
+        poly(ctx, [
+          [0, -105],
+          [dx * .26, -123 + dy * .5],
+          [dx * .72, -120 + dy * .72],
+          [dx, -99 + dy],
+          [dx * .55, -110 + dy * .85],
+          [dx * .46, -121 + dy * .52],
+          [dx * .43, -110 + dy * .7]
+        ], i % 2 ? near : tint(near, -.19));
+      }
+      ctx.restore();
+    }
+
+    function island(x, y, k, reverse, landmark) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(reverse ? -k : k, k);
+      oval(ctx, 12, 0, 154, 5, sea1 + 'A0');
+      poly(ctx, [
+        [-139, 0],
+        [-101, -38],
+        [-61, -43],
+        [-30, -76],
+        [46, -76],
+        [71, -37],
+        [102, -26],
+        [139, 0]
+      ], near);
+      poly(ctx, [
+        [-30, -76],
+        [46, -76],
+        [71, -37],
+        [102, -26],
+        [139, 0],
+        [76, 0],
+        [41, -54]
+      ], middle);
+      poly(ctx, [
+        [46, -76],
+        [71, -37],
+        [57, -31],
+        [33, -64],
+        [-30, -76]
+      ], far);
+      poly(ctx, [
+        [-61, -43],
+        [-30, -76],
+        [-18, -40],
+        [-45, 0],
+        [-112, 0]
+      ], tint(near, -.12));
+      if (landmark && !night && !ice && !lava) {
+        poly(ctx, [
+          [-15, -76],
+          [-8, -151],
+          [8, -151],
+          [15, -76]
+        ], '#FFF4CF');
+        for (let i = 0; i < 2; i++) {
+          const y = -136 + i * 30,
+            w = 9 + i * 3;
+          poly(ctx, [
+            [-w, y],
+            [w, y],
+            [w + 2, y + 14],
+            [-w - 2, y + 14]
+          ], '#DF4E49');
+        }
+        poly(ctx, [
+          [3, -76],
+          [4, -151],
+          [8, -151],
+          [15, -76]
+        ], near + '68');
+        ctx.fillStyle = near;
+        ctx.fillRect(-14, -154, 28, 6);
+        ctx.fillRect(-8, -171, 16, 18);
+        ctx.fillStyle = sun;
+        ctx.fillRect(-5, -168, 10, 11);
+        poly(ctx, [
+          [-14, -171],
+          [0, -183],
+          [14, -171]
+        ], near);
+        line(ctx, [
+          [0, -182],
+          [0, -196]
+        ], near, 2);
+        poly(ctx, [
+          [0, -196],
+          [20, -193],
+          [0, -188]
+        ], '#CF414B');
+        palm(-57, -43, .57);
+        palm(-78, -39, .37);
+      } else if (biome === 0) {
+        palm(-14, -74, 1.08);
+        palm(28, -72, .74);
+      }
+      ctx.restore();
+    }
+    island(W * .07 - scroll * 2.1, horizon + 45, .72, false, true);
+    island(W * .94 - scroll * 2.4, horizon + 94, 1.08, true, false);
+    island(-10 - scroll * 3.5, horizon + 335, 1.52, false, false);
+    if (night) {
+      // Ribbon viaduct and the passing lights of distant traffic.
+      for (let i = 0; i < 2; i++) {
+        const y = 365 + i * 79;
+        const point = x => [x, y + Math.sin(x * .004 + i * 3) * 23];
+        const path = [];
+        for (let x = -20; x < W + 32; x += 20) path.push(point(x));
+        for (let x = -100 - scroll; x < W; x += 122) {
+          const start = point(x);
+          line(ctx, [start, [x, start[1] + 67]], '#291F50', 12);
+          line(ctx, [start, [x, start[1] + 64]], '#592C80', 3);
+        }
+        line(ctx, path, '#21193E', 11);
+        line(ctx, path, i ? '#9444FF' : '#FF429A', 3);
+        for (let j = 0; j < 8; j++) {
+          const x = wrap(j * 196 + time * (i ? -112 : 86), W + 44) - 28;
+          line(ctx, [point(x), point(x + 18)], i ? '#9FEBFF' : '#FFE3D7', 3);
+        }
+      }
+    }
+    if (lava) {
+      for (let i = 0; i < 56; i++) {
+        const y = 700 - wrap(rng() * 700 + time * (24 + rng() * 42), 700);
+        const x = wrap(W * rng() + Math.sin(y * .02 + i) * 20 - scroll, W);
+        const r = 1 + rng() * 3;
+        poly(ctx, [
+          [x - r, y],
+          [x, y - r * 2],
+          [x + r, y],
+          [x, y + r * 1.5]
+        ], i % 2 ? '#FF7C2ABB' : '#FFDC688C');
+      }
+    }
+    if (ice) {
+      for (let i = 0; i < 26; i++)
+        oval(ctx, wrap(rng() * W - scroll * 3 + time * 4, W), 420 + rng() * 280, 60 + rng() * 120, 22 +
+        rng() * 36, '#FFFFFF36');
+    }
+    ctx.restore();
+  }
+
+  // Local vehicle coordinates: u forward, v across axle, h above ground.
+  function drawCar(ctx, x, y, size, id, angle, time, roll = 0, steer = 0, squash = 0, spin = 0, speed = 0) {
+    const spec = C.cars[id],
+      body = spec.color,
+      accent = spec.trail;
+    const l = spec.length / 2,
+      w = spec.width / 2,
+      h = spec.height;
+    const c = Math.cos(angle),
+      s = Math.sin(angle),
+      scale = size / 100;
+    const thick = 2.5 / scale,
+      glass = '#243550',
+      white = '#BAE6FD';
+    const lean = Math.sin(roll) * 4.5 * (id === 3 ? 2 : 1) / scale;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(spin);
+    ctx.scale(scale, scale);
+    const q = (u, v, z) => [(u * (c - s) - v * (s + c)) * COS + lean * Math.max(0, z - 26) / 24,
+      -(u * (s + c) + v * (c - s)) * .5 - z * (1 - .12 * squash)
+    ];
+    const face = (pts, color, border = INK, b = thick) => poly(ctx, pts.map(a => q(...a)), color, border, b);
+
+    function solid(base, top, color, b = thick, window = false) {
+      const sides = [];
+      for (let i = 0; i < base.length; i++) {
+        const j = (i + 1) % base.length;
+        const a = base[i],
+          d = base[j];
+        const dz = (d[0] - a[0]) * (c - s) - (d[1] - a[1]) * (s + c);
+        if (dz <= 0) continue;
+        const dark = Math.abs(d[0] - a[0]) > Math.abs(d[1] - a[1]) ? .17 : .37;
+        const pts = [a, d, top[j], top[i]];
+        sides.push({
+          pts,
+          shade: window ? glass : tint(color, -dark)
+        });
+      }
+      for (const {
+          pts,
+          shade
+        } of sides) {
+        face(pts, shade, INK, b);
+        if (window) {
+          const [a, d, e, f] = pts;
+          const at = (u, v) => a.map((n, i) => (n * (1 - u) + d[i] * u) * (1 - v) + (f[i] * (1 - u) + e[i] *
+            u) * v);
+          face([at(.04, .18), at(.96, .18), at(.96, .91), at(.04, .91)], '#5793BC', null);
+          face([at(.06, .58), at(.94, .58), at(.94, .91), at(.06, .91)], white, null);
+          for (const [u, width] of [
+              [.12, .14],
+              [.32, .045]
+            ])
+            face([at(u, .22), at(u + width, .22), at(u + width + .21, .9), at(u + .21, .9)], '#FFFFFFB0',
+              null);
+          if (Math.abs(d[0] - a[0]) > 20) {
+            const n = id === 4 ? 5 : id === 3 ? 3 : 2;
+            for (let k = 1; k < n; k++) line(ctx, [q(...at(k / n, .03)), q(...at(k / n, 1))], INK, 3.2);
+          }
+        }
+      }
+      face(top, color, INK, b);
+    }
+
+    function rect(a, b, v, w, z) {
+      return [
+        [a, v, z],
+        [b, v, z],
+        [b, w, z],
+        [a, w, z]
+      ];
+    }
+
+    function box(a, b, v, w, z, height, color, border = thick * .68) {
+      solid(rect(a, b, v, w, z), rect(a, b, v, w, z + height), color, border);
+    }
+    const vSign = c >= s ? -1 : 1;
+
+    function wheel(f, side) {
+      const r = id === 5 || id === 13 ? 14 : 11.7,
+        ctr = (id === 10 ? 32 : w - 1) * side;
+      const a = f > 0 ? steer * .436 : 0;
+      const pivot = (u, v, z) => [f + u * Math.cos(a) - v * Math.sin(a), ctr + u * Math.sin(a) + v * Math.cos(
+        a), z];
+      const ring = (v, k) => Array.from({
+        length: 12
+      }, (_, i) => {
+        const t = i / 12 * TAU;
+        return pivot(Math.cos(t) * k, v, r + Math.sin(t) * k);
+      });
+      const out = side * 6.5;
+      face(ring(-out, r), INK);
+      face([pivot(-r, -out, r), pivot(-r, out, r), pivot(r, out, r), pivot(r, -out, r)], INK);
+      face(ring(out, r), '#212336', INK, thick * .85);
+      face(ring(out, r * .63), id === 11 || id === 15 ? '#FFC954' : '#E9F3FF', INK, thick * .55);
+      face(ring(out, r * .36), '#394258', null);
+      oval(ctx, ...q(...pivot(-2, out, r + 3)), 1.8, 1.8, 'white');
+    }
+    const axle = l * .62;
+    for (const f of [-axle, axle]) wheel(f, -vSign);
+    const wedge = [8, 9, 10, 14, 15].includes(id);
+    const roofColor = id === 3 ? '#F9FBF5' : id === 6 ? INK : id === 15 ? '#23263D' : body;
+    const topZ = wedge ? 22 : 28;
+    box(-l + 2, l - 2, -w + 1, w - 1, 6, 9, INK);
+    const outline = (z, d, front) => [
+      [-l + d, -w + 6, z],
+      [-l + 6, -w + d, z],
+      [l - 12, -w + d, front],
+      [l - d, -w + 9, front],
+      [l - d, w - 9, front],
+      [l - 12, w - d, front],
+      [-l + 6, w - d, z],
+      [-l + d, w - 6, z]
+    ];
+    solid(outline(11, 0, 11), outline(topZ, 1, wedge ? 15 : topZ - 3), body);
+    for (const sign of [-1, 1]) {
+      const v = w * sign;
+      face([
+        [-l + 7, v, 14],
+        [l - 11, v, 14],
+        [l - 13, v, 17],
+        [-l + 7, v, 18]
+      ], id === 6 ? INK : tint(body, -.44), null);
+      if (id === 1)
+        for (let j = 0; j < 12; j++)
+          for (let k = 0; k < 2; k++) {
+            const u = -30 + j * 5,
+              z = 17 + k * 5;
+            face([
+              [u, v, z],
+              [u + 5, v, z],
+              [u + 5, v, z + 5],
+              [u, v, z + 5]
+            ], (j + k) % 2 ? INK : '#FFFFFF', null);
+          }
+      if ([8, 9, 12, 14, 15].includes(id))
+        face([
+          [-l + 7, v, 16],
+          [l - 15, v, 16],
+          [0, v, 20]
+        ], accent, null);
+      box(l - 9, l - 2, sign * w * .63 - 5, sign * w * .63 + 5, 17, 5, '#FFF5CF', 1);
+    }
+    // Split rear lamp bar, bumper, license plate and exhaust.
+    const tail = wedge ? accent : '#FF304D';
+    face([
+      [-l, -w + 5, 12],
+      [-l, w - 5, 12],
+      [-l, w - 5, topZ - 2],
+      [-l, -w + 5, topZ - 2]
+    ], INK, INK, 1);
+    if (id === 8 || id === 15) face([
+      [-l, -w + 6, 16],
+      [-l, w - 6, 16],
+      [-l, w - 6, 19],
+      [-l, -w + 6, 19]
+    ], accent, null);
+    for (const sign of [-1, 1]) {
+      const off = (w - 13) * sign;
+      face([
+        [-l, off - 6, topZ - 10],
+        [-l, off + 6, topZ - 10],
+        [-l, off + 6, topZ - 4],
+        [-l, off - 6, topZ - 4]
+      ], tail, null);
+      line(ctx, [q(-l, off - 5, topZ - 5), q(-l, off + 5, topZ - 5)], '#FFE1A4', 1.9);
+      oval(ctx, ...q(-l - 1, off, 8), 4, 3.5, '#0B1120', '#9EABB6', 1.3);
+    }
+    face([
+      [-l, -7, 12],
+      [-l, 7, 12],
+      [-l, 7, 18],
+      [-l, -7, 18]
+    ], '#FFF0CA', INK, 1.2);
+    const truck = id === 7,
+      tall = id === 3 || id === 4,
+      buggy = id === 5;
+    const rear = truck ? 0 : tall ? -l + 5 : id === 11 ? -39 : -l * .61;
+    const front = truck ? l - 9 : tall ? l - 10 : id === 11 ? 9 : l * .56;
+    const roofBack = rear + (tall ? 1 : wedge ? 13 : 7),
+      roofFront = front - (tall ? 7 : wedge ? 21 : 15);
+    const top = topZ + h;
+    if (id !== 10) {
+      solid(rect(rear, front, -w + 4, w - 4, topZ - 1), rect(roofBack, roofFront, -w + 8, w - 8, top),
+        roofColor, thick, true);
+      face(rect(roofBack + 2, roofFront - 2, -w + 10, w - 10, top + .3), tint(roofColor, .17), null);
+      line(ctx, [q(roofBack + 1, w - 10, top), q(roofFront - 2, w - 10, top)], '#FFFFFFAD', 2.3);
+      if (id === 0 || wedge || id === 12) {
+        for (const v of [-6, 1]) face(rect(roofBack + 1, roofFront - 1, v, v + 5, top + .5), id === 0 ?
+          '#FFF7D9' : accent, null);
+      }
+    }
+    for (const f of [-axle, axle]) wheel(f, vSign);
+    if (id === 0 || id === 2 || id === 9 || id === 12 || id === 14 || id === 15) {
+      const lift = id === 14 ? Math.min(17, speed * 1.8) : id === 0 ? 5 : 10;
+      for (const v of [-16, 16]) box(-l + 6, -l + 10, v - 2, v + 2, topZ, lift, INK, 1);
+      box(-l + 1, -l + 12, -w, w, topZ + lift, 3, id === 0 ? body : INK, thick * .78);
+      line(ctx, [q(-l + 3, -w + 2, topZ + lift + 3), q(-l + 3, w - 2, topZ + lift + 3)], id === 0 ?
+        '#FFBB5C' : accent, 2);
+    }
+    if (id === 1) {
+      ctx.save();
+      ctx.shadowColor = '#FFF36C';
+      ctx.shadowBlur = 12;
+      box(-8, 4, -13, 13, top, 8, '#FFE469');
+      ctx.restore();
+      for (const v of [-7, 0, 7]) line(ctx, [q(-8, v, top + 2), q(-8, v + 1, top + 6)], INK, 1.8);
+    }
+    if (id === 3) {
+      box(-32, -3, -19, 19, top, 4, '#C6DFEF');
+      for (let a = 3; a < 33; a += 7) line(ctx, [q(a, -16, top), q(a, 16, top)], '#89BCDB', 2);
+    }
+    if (id === 4) {
+      for (const v of [-19, 19]) oval(ctx, ...q(roofBack, v, top), 4, 4, '#FF3827', INK, 1.8);
+      box(-l + 12, -l + 21, -14, 14, top, 4, '#FFA20F');
+    }
+    if (buggy)
+      for (const v of [-w + 3, w - 3])
+        line(ctx, [q(-l, v, topZ), q(roofBack, v, top + 5), q(roofFront, v, top + 4), q(l, v, topZ)], INK,
+          4.8);
+    if (id === 6) {
+      box(-13, 0, -21, 21, top, 3, INK);
+      for (let k = 0; k < 2; k++) {
+        const color = k ? '#378AFF' : '#FD244A';
+        const bright = Math.floor(time * 6) % 2 === k;
+        ctx.shadowBlur = bright ? 16 : 0;
+        ctx.shadowColor = color;
+        box(-12, -1, -20 + k * 21, -1 + k * 21, top + 3, 7, bright ? tint(color, .45) : color);
+        ctx.shadowBlur = 0;
+      }
+    }
+    if (truck) {
+      box(-l + 4, -3, -w + 5, w - 5, topZ, 1, INK);
+      box(-l + 15, -13, -17, 17, topZ + 1, 14, accent);
+      box(-l + 24, -26, -18, 18, topZ + 15, 1, glass);
+    }
+    if (id === 10) {
+      box(-16, 10, -13, 13, topZ, 7, INK);
+      oval(ctx, ...q(-6, 0, topZ + 9), 11, 10, white, INK, thick);
+      box(-l, -l + 12, -37, 37, 31, 5, body);
+      box(l - 9, l + 3, -32, 32, 12, 4, body);
+    }
+    if (id === 11) {
+      box(10, l - 8, -16, 16, topZ, 8, body);
+      box(roofBack - 4, roofFront + 4, -w + 3, w - 3, top, 4, INK);
+      oval(ctx, ...q(-l, 0, 28), 11, 13, INK, '#FFDD86', 2);
+    }
+    if (id === 13) {
+      for (const v of [-w, w]) {
+        box(-l + 1, l - 1, v - 6, v + 6, 3, 16, INK);
+        for (let u = -l + 6; u < l; u += 10) box(u, u + 4, v - 7, v + 7, 15, 5, '#62697B', 1);
+      }
+      box(-18, 14, -16, 16, top, 6, glass);
+    }
+    if (id === 15 || id === 12 || id === 8)
+      for (const v of [-1, 1]) face([
+        [-l + 6, v * w, topZ],
+        [-l + 26, v * w, topZ],
+        [-l + 21, v * w, top + 2]
+      ], accent, INK, 1.6);
+    ctx.restore();
+  }
+
+  function drawCoin(ctx, x, y, r, time, p, gold = false) {
+    const a = Math.cos(time * 3.6 + x * .008);
+    const w = r * (.46 + .54 * Math.abs(a));
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.shadowBlur = r * .72;
+    ctx.shadowColor = '#FFB703B5';
+    oval(ctx, -r * .19, 1, w + 1, r, '#ED770A', '#9D4716', 1.6);
+    ctx.shadowBlur = 0;
+    oval(ctx, 0, 0, w, r, p.coin, '#FFF3B0', 2);
+    oval(ctx, 0, 0, w * .7, r * .72, '#F99E05', '#DC7104', 1.3);
+    poly(ctx, [
+      [0, -r * .56],
+      [w * .39, 0],
+      [0, r * .56],
+      [-w * .39, 0]
+    ], p.glint);
+    if (gold || a > .48) star(ctx, w * .73, -r * .76, r * (.32 + .15 * a), '#FFFFFF');
+    ctx.restore();
+  }
+
+  const pool = n => Array.from({
+    length: n
+  }, () => ({
+    life: 0
+  }));
+  class Effects {
+    constructor() {
+      this.particles = pool(120);
+      this.marks = pool(240);
+      this.labels = pool(6);
+      this.pi = this.mi = this.li = 0;
+      this.last = [null, null];
+      this.random = T.mulberry32(9801);
+    }
+    reset() {
+      for (const group of [this.particles, this.marks, this.labels])
+        for (const item of group) item.life = 0;
+      this.last.fill(null);
+    }
+    burst(x, y, z, n, color, smoke = false, velocity = 1) {
+      for (let i = 0; i < n; i++) {
+        const p = this.particles[this.pi++ % 120],
+          a = this.random() * TAU;
+        const v = velocity * (.4 + this.random());
+        Object.assign(p, {
+          x,
+          y,
+          z,
+          color,
+          smoke,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v,
+          vz: this.random() * (smoke ? .5 : 2.9) + .3,
+          life: 1,
+          size: .5 + this.random(),
+          decay: smoke ? 1.5 : 2.6
+        });
+      }
+    }
+    motion(game) {
+      const c = game.car,
+        a = c.theta + c.slip,
+        id = game.carId;
+      const car = C.cars[id],
+        slide = Math.abs(c.slip) > .08 && c.z < .03;
+      for (let i = 0; i < 2; i++) {
+        const side = (i - .5) * .58;
+        const x = c.x - .44 * Math.cos(a) - side * Math.sin(a),
+          y = c.y - .44 * Math.sin(a) + side * Math.cos(a);
+        if (slide || id === 13 && !c.airborne) {
+          const last = this.last[i];
+          if (last) Object.assign(this.marks[this.mi++ % 240], {
+            x,
+            y,
+            x0: last.x,
+            y0: last.y,
+            life: 1,
+            color: id === 13 ? car.trail : 'rgba(18,22,30,0.42)'
+          });
+          this.last[i] = {
+            x,
+            y
+          };
+          if (game.ticks % 4 === 0) this.burst(x, y, .07, 1, id === 5 ? car.trail : '#E0F6FF', true, .41);
+        } else this.last[i] = null;
+        if (game.onEdge && game.ticks % 3 === 0) this.burst(x, y, .04, 1, i ? '#FFD166' : '#FF6B35');
+        if (game.ticks % 3 === 0 && (c.boost > 0 || id === 9 || id === 15) || id > 0 && game.ticks % 8 ===
+          0 && slide)
+          this.burst(x, y, c.z + .09, 1, c.boost ? '#55E9FF' : car.trail, false, .52);
+      }
+    }
+    event(game, name, data) {
+      if (name === 'reset') return this.reset();
+      if (name === 'motion') return this.motion(game);
+      const c = game.car;
+      if (name === 'coin') this.burst(data.x, data.y, data.z, 6, '#FFF0A1');
+      if (name === 'launch') this.burst(c.x, c.y - .45, .04, 17, '#FFFFFF', true);
+      if (name === 'shield') this.burst(c.x, c.y, .38, 42, '#88EDFF', false, 3);
+      if (name === 'near') Object.assign(this.labels[this.li++ % 6], {
+        life: 1,
+        text: 'NEAR MISS!  +3  ×' + data
+      });
+      if (name === 'land')
+        for (let i = 0; i < 4; i++) this.burst(c.x + (i % 2 - .5) * .52, c.y + (i < 2 ? -.3 : .3), 0, 6,
+          '#FFD166');
+    }
+    update(dt) {
+      for (const p of this.particles)
+        if (p.life > 0) {
+          p.life -= dt * p.decay;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.z += p.vz * dt;
+          if (!p.smoke) p.vz -= dt * 7;
+        }
+      for (const m of this.marks)
+        if (m.life > 0) m.life -= dt * .45;
+      for (const l of this.labels)
+        if (l.life > 0) l.life -= dt * 1.15;
+    }
+  }
+  class Renderer {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d', {
+        alpha: false
+      });
+      this.time = 0;
+      this.fx = new Effects();
+      this.cx = 0;
+      this.cy = 0;
+      this.scroll = 0;
+      this.approach = Array.from({
+        length: 16
+      }, (_, i) => ({
+        index: -i - 1,
+        x: 0,
+        y: -i - 1,
+        dx: 0,
+        dy: 1,
+        distance: -i - 1,
+        halfWidth: C.HALF_WIDTH * 1.25,
+        coins: []
+      }));
+    }
+    resize(w, h, dpr = 1) {
+      this.w = w;
+      this.h = h;
+      this.canvas.width = Math.round(w * dpr);
+      this.canvas.height = Math.round(h * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    event(g, name, data) {
+      this.fx.event(g, name, data);
+      if (name === 'reset' || name === 'respawn') {
+        this.cx = g.car.x;
+        this.cy = g.car.y;
+      }
+    }
+    at(x, y, z = 0) {
+      return project(x, y, z, this.cx, this.cy, 0, this.s, this.w, this.h);
+    }
+    // Trim runs against the square corner caps, matching the collision surface.
+    block(t, prev, next) {
+      const x = t.x,
+        y = t.y,
+        w = t.halfWidth,
+        dx = t.dx,
+        dy = t.dy;
+      const a = t.turn ? -w : prev?.turn ? prev.halfWidth - 1 : t.landing ? -.68 : -.5;
+      const b = t.turn ? w : next?.turn ? 1 - next.halfWidth : t.ramp ? 0 : .5;
+      const local = (u, v, z = 0) => this.at(x + dx * u + dy * v, y + dy * u + dx * v, z);
+      return {
+        t,
+        a,
+        b,
+        w,
+        local,
+        prev,
+        next
+      };
+    }
+    wall(block) {
+      const {
+        t,
+        a,
+        b,
+        w,
+        local: L
+      } = block, p = this.palette, ctx = this.ctx;
+      const depth = 1.65 * this.s;
+
+      function side(A, B, color) {
+        const down = (a, k) => [a[0], a[1] + depth * k];
+        // Project the gradient perpendicular to the block edge. Matching
+        // opacity along both ends of the slope prevents vertical fog seams.
+        const slope = (B[1] - A[1]) / (B[0] - A[0] || 1);
+        const dy = depth / (1 + slope * slope);
+        const g = ctx.createLinearGradient(A[0], A[1], A[0] - slope * dy, A[1] + dy);
+        g.addColorStop(0, color);
+        g.addColorStop(.36, tint(color, -.14));
+        g.addColorStop(.7, color + '92');
+        g.addColorStop(1, color + '00');
+        poly(ctx, [A, B, down(B, 1), down(A, 1)], g);
+        for (const [lo, hi, shade] of [
+            [.02, .1, '#271D39'],
+            [.1, .14, tint(color, .32)],
+            [.14, .22, color],
+            [.22, .26, tint(color, -.26)],
+            [.49, .55, '#39143629']
+          ])
+          poly(ctx, [down(A, lo), down(B, lo), down(B, hi), down(A, hi)], shade, shade, .5);
+        line(ctx, [down(A, .14), down(A, .74)], '#4D193133', 1.4);
+        const mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+        if (Math.abs(B[0] - A[0]) > 21)
+          oval(ctx, ...down(mid, .065), 2.5, 2, '#8DA2AD', INK, .8);
+      }
+      side(L(a, -w), L(b, -w), t.dx ? p.right : p.left);
+      if (!t.turn && (!block.prev || t.landing || block.prev.halfWidth < w)) {
+        const edge = t.landing || !block.prev ? -w : block.prev.halfWidth;
+        side(L(a, edge), L(a, w), t.dx ? p.left : p.right);
+        if (edge > 0) side(L(a, -w), L(a, -edge), t.dx ? p.left : p.right);
+      }
+    }
+    road(block) {
+      const {
+        t,
+        a,
+        b,
+        w,
+        local: L,
+        prev,
+        next
+      } = block;
+      const p = this.palette,
+        ctx = this.ctx,
+        s = this.s;
+      const strip = (a, b, c, d, fill, z = 0) => poly(ctx, [L(a, c, z), L(b, c, z), L(b, d, z), L(a, d, z)],
+        fill);
+      const top = [L(a, -w), L(b, -w), L(b, w), L(a, w)];
+      const shade = t.index % 2 === 0 ? p.top : tint(p.top, .022);
+      poly(ctx, top, shade, shade, 1.1);
+      const curb = (from, to, side, swap = false) => {
+        const point = (u, d, z) => swap ? L(side * (w - d), u, z) : L(u, side * (w - d), z);
+        const pavement = (a, b, c, d, fill, z) => poly(ctx, [point(a, c, z), point(b, c, z), point(b, d,
+          z), point(a, d, z)], fill);
+        pavement(from, to, 0, .186, '#202638', .002);
+        pavement(from, to, .19, .218, p.stripe, .005);
+        const n = t.turn ? 4 : 2;
+        for (let i = 0; i < n; i++) {
+          const c = from + (to - from) * i / n,
+            d = from + (to - from) * (i + 1) / n;
+          const color = t.narrow ? (i % 2 ? INK : '#FFCE33') : (i % 2 ? p.stripe : p.curb);
+          poly(ctx, [point(c, 0, -.054), point(d, 0, -.054), point(d, 0, .012), point(c, 0, .012)], tint(
+            color, -.24));
+          pavement(c, d, 0, .132, color, .012);
+          pavement(c, d, .1, .13, tint(color, .23), .014);
+        }
+      };
+      curb(a, b, -1);
+      if (t.turn) {
+        curb(-w, w, 1, true);
+        if (w > next?.halfWidth) strip(next.halfWidth, w, w - .14, w, p.curb);
+        const mark = (u, v) => L(u, v, .026);
+        for (const offset of [-.19, .19]) {
+          const pts = [
+            [-.41, -.22],
+            [-.41, .02],
+            [0, .34],
+            [.41, .02],
+            [.41, -.22],
+            [0, .07]
+          ];
+          const pulse = .5 + .5 * Math.sin(this.time * 5 - offset * 3);
+          const arrow = pts.map(([u, v]) => mark(u, v + offset));
+          ctx.save();
+          ctx.shadowColor = '#FFF5BB';
+          ctx.shadowBlur = pulse * s * .12;
+          poly(ctx, arrow, '#FFFFFF', this.biome === 2 ? '#457499' : '#273246', 1.5);
+          ctx.restore();
+        }
+      } else {
+        curb(a, b, 1);
+        if (t.boost) {
+          ctx.save();
+          ctx.shadowColor = p.boost;
+          ctx.shadowBlur = s * .16;
+          strip(a, b, -.63, .63, tint(p.boost, -.6));
+          for (const u of [-.28, .12]) {
+            poly(ctx, [
+              [u - .15, -.51],
+              [u + .06, -.51],
+              [u + .34, 0],
+              [u + .06, .51],
+              [u - .15, .51],
+              [u + .1, 0]
+            ].map(([u, v]) => L(u, v, .02)), p.boost);
+          }
+          ctx.restore();
+        } else if (t.index === -1) {
+          const width = (w - .22) * 2 / 10;
+          for (let j = 0; j < 10; j++)
+            for (let k = 0; k < 2; k++) {
+              strip(.08 + width * k, .08 + width * (k + 1), -w + .22 + width * j, -w + .22 + width * (j +
+                1), (j + k) % 2 ? INK : '#FFFFFF');
+            }
+        } else if (!t.ramp) {
+          const mid = (a + b) / 2;
+          strip(mid - .19, mid + .19, -.038, .038, this.biome === 2 ? '#93A9C1' : '#FFFFFF77', .01);
+        }
+      }
+    }
+    ramp(block) {
+      const {
+        local: L,
+        w
+      } = block;
+      const p = this.palette,
+        ctx = this.ctx,
+        s = this.s;
+      const end = (u, v) => L(u, v, .32 * (1 + u / 1.6));
+      for (const v of [-w, w]) poly(ctx, [L(-1.6, v), L(0, v), end(0, v)], p.curb);
+      poly(ctx, [end(-1.6, -w), end(-1.6, w), end(0, w), end(0, -w)], tint(p.top, .12), p.curb, s * .044);
+      for (let u = -1.35; u < 0; u += .37)
+        line(ctx, [end(u, -.68), end(u + .22, 0), end(u, .68)], p.curb, s * .14);
+    }
+    sign(block) {
+      const {
+        local: L,
+        w,
+        t
+      } = block, ctx = this.ctx, s = this.s;
+      const [x, y] = L(w - .08, -w + .08);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      line(ctx, [
+        [0, 0],
+        [0, -.5]
+      ], '#23233B', .067);
+      line(ctx, [
+        [-.01, 0],
+        [-.01, -.5]
+      ], '#E7E8F2', .021);
+      ctx.translate(0, -.5);
+      ctx.scale(t.dx ? -1 : 1, 1);
+      ctx.rotate(-.09);
+      ctx.beginPath();
+      ctx.roundRect(-.34, -.195, .68, .39, .06);
+      ctx.fillStyle = '#20273A';
+      ctx.fill();
+      ctx.strokeStyle = '#FFBD29';
+      ctx.lineWidth = .032;
+      ctx.stroke();
+      for (let i = 0; i < 3; i++) {
+        const x = -.21 + i * .2;
+        line(ctx, [
+          [x - .06, -.111],
+          [x + .04, 0],
+          [x - .06, .111]
+        ], '#FFCD3E', .067);
+      }
+      ctx.restore();
+    }
+    paintCar(game) {
+      const c = game.car,
+        ctx = this.ctx,
+        s = this.s;
+      const [x, y] = this.at(c.x, c.y);
+      const idle = game.state === 'IDLE';
+      if (c.z >= -.15) {
+        ctx.save();
+        ctx.globalAlpha = 1 - clamp(c.z * .39);
+        ctx.translate(x, y + 4);
+        ctx.rotate(Math.atan2(-.5 * (Math.cos(c.theta) + Math.sin(c.theta)), COS * (Math.cos(c.theta) - Math
+          .sin(c.theta))));
+        ctx.beginPath();
+        ctx.roundRect(-s * .59, -s * .265, s * 1.18, s * .53, s * .24);
+        ctx.fillStyle = 'rgba(10,14,24,0.45)';
+        ctx.fill();
+        ctx.restore();
+      }
+      if (c.z >= 0 && (c.boost > 0 || game.carId === 9 || game.carId === 15) && c.speed > 0) {
+        const a = c.theta + c.slip,
+          f = Math.cos(a),
+          v = Math.sin(a);
+        const flame = c.boost > 0 ? '#34DEFF' : C.cars[game.carId].trail;
+        for (const sign of [-1, 1]) {
+          const L = (u, d) => this.at(c.x - f * u - v * d, c.y - v * u + f * d, c.z + .09);
+          const z = sign * .21;
+          const length = (c.boost > 0 ? 1.36 : .87) + .18 * Math.sin(this.time * 47 + sign);
+          ctx.save();
+          ctx.shadowColor = flame;
+          ctx.shadowBlur = 15;
+          poly(ctx, [L(.49, z - .065), L(length, z), L(.49, z + .065)], flame);
+          poly(ctx, [L(.53, z - .035), L(length * .84, z), L(.53, z + .035)], '#FFFDE6');
+          ctx.restore();
+        }
+      }
+      if (c.invulnerable > 0 || game.slow > 0 || game.active[0]) {
+        const radius = s * (game.slow > 0 ? .85 + (1 - game.slow / .15) * .6 : .84);
+        oval(ctx, x, y - s * (c.z + .25), radius, radius * .86, '#3BAAFF28', '#8DF3FF', 2.4);
+      }
+      drawCar(ctx, x, y - s * c.z + (idle ? Math.sin(this.time * 30) * .7 : 0), s * 1.15, game.carId,
+        c.theta + c.slip, this.time, c.roll, c.omega / 9.5, c.squash, c.spin, c.speed);
+    }
+    // Advance camera and particle clocks independently of painting. This also
+    // keeps manual frame batches on the same smoothing curve as live play.
+    advance(game, dt) {
+      const c = game.car;
+      const idle = game.state === 'IDLE';
+      const portrait = this.w / this.h < .88;
+      if (game.state !== 'PAUSED') this.time += dt;
+      const t = this.time;
+      if (game.state !== 'FALLING' && game.state !== 'OVER') {
+        const peek = portrait ? 1.55 : .29;
+        const dx = idle ? 0 : (Math.cos(c.theta) - Math.sin(c.theta)) * peek;
+        const easing = 1 - Math.exp(-dt * 10);
+        this.cx += (c.x + dx * .5 - this.cx) * easing;
+        this.cy += (c.y - dx * .5 - this.cy) * easing;
+        this.scroll = 42 * Math.sin((this.cx - this.cy) * .031) + 16 * Math.sin(game.distance * .017);
+      }
+      if (idle && Math.floor(t * 7) !== Math.floor((t - dt) * 7))
+        this.fx.burst(.16, -.55, .12, 1, '#F5F9FF', true, .32);
+      if (!['PAUSED', 'GARAGE'].includes(game.state)) this.fx.update(dt);
+    }
+    draw(game, dt = 0) {
+      if (dt > 0) this.advance(game, dt);
+      const ctx = this.ctx, W = this.w, H = this.h, c = game.car, t = this.time;
+      this.s = W / H < .88 ? Math.min(H / 10.5, W / 6.55) : Math.min(H / 8.6, W / 11);
+      const p = this.palette = {};
+      this.biome = game.biome;
+      const prev = C.biomes[game.previousBiome],
+        cur = C.biomes[game.biome];
+      for (const k of ['skyTop', 'skyBottom', 'top', 'left', 'right', 'curb', 'stripe', 'coin', 'glint',
+          'boost'
+        ])
+        p[k] = mix(prev[k], cur[k], game.blend);
+      ctx.fillStyle = gradient(ctx, 0, H * .49, p.skyTop, p.skyBottom);
+      ctx.fillRect(0, 0, W, H);
+      if (game.blend < 1) coast(ctx, W, H, t, this.scroll, p, game.previousBiome, 1 - game.blend);
+      coast(ctx, W, H, t, this.scroll, p, game.biome, game.blend);
+      ctx.save();
+      if (game.hit > 0) ctx.translate(3 * Math.sin(t * 252), 3 * Math.cos(t * 323));
+      const blocks = [],
+        objects = [];
+      const start = Math.max(-16, game.cursor - Math.ceil(H / this.s) - 3);
+      const end = Math.min(game.track.length - 1, game.cursor + Math.ceil(H / this.s * 1.3) + 7);
+      const get = i => i < 0 ? this.approach[-1 - i] : game.track[i];
+      for (let i = end; i >= start; i--) {
+        const tile = get(i);
+        if (!tile) continue;
+        const [x, y] = this.at(tile.x, tile.y);
+        if (x < -this.s * 2 || x > W + this.s * 2 || y > H + this.s * 2) continue;
+        const block = this.block(tile, get(i - 1), get(i + 1));
+        blocks.push(block);
+        if (tile.turn) objects.push({
+          depth: tile.x + tile.y,
+          block
+        });
+        for (const coin of tile.coins)
+          if (!coin.taken) objects.push({
+            depth: coin.x + coin.y,
+            coin
+          });
+      }
+      const behind = c.z < -.15;
+      const depth = c.x + c.y;
+      let painted = false;
+      for (const block of blocks) {
+        if (behind && !painted && block.t.x + block.t.y < depth) {
+          this.paintCar(game);
+          painted = true;
+        }
+        this.wall(block);
+        this.road(block);
+        if (block.next?.ramp) this.ramp(this.block(block.next, block.t, null));
+      }
+      for (const m of this.fx.marks)
+        if (m.life > 0) {
+          ctx.globalAlpha = clamp(m.life * 1.8);
+          line(ctx, [this.at(m.x0, m.y0, .012), this.at(m.x, m.y, .012)], m.color, this.s * .085);
+        }
+      ctx.globalAlpha = 1;
+      if (!painted) objects.push({
+        depth,
+        car: true
+      });
+      objects.sort((a, b) => b.depth - a.depth);
+      for (const obj of objects) {
+        if (obj.car) this.paintCar(game);
+        else if (obj.block) this.sign(obj.block);
+        else {
+          const coin = obj.coin;
+          const [x, y] = this.at(coin.x, coin.y);
+          const r = this.s * (coin.kind === 'guide' ? .19 : .145);
+          oval(ctx, x, y, r * .85, r * .38, '#1617316B');
+          drawCoin(ctx, x, y - this.s * (coin.z + .038 * Math.sin(t * 3 + x * .026)), r, t, p, coin.kind ===
+            'gold');
+        }
+      }
+      this.effects(game);
+      ctx.restore();
+    }
+    effects(g) {
+      const ctx = this.ctx,
+        s = this.s,
+        W = this.w,
+        H = this.h;
+      for (const p of this.fx.particles)
+        if (p.life > 0) {
+          const [x, y] = this.at(p.x, p.y, p.z);
+          ctx.globalAlpha = p.life;
+          if (p.smoke) {
+            const radius = (1.1 - p.life) * s * .22 * p.size;
+            oval(ctx, x, y, radius, radius * .87, p.color + 'B7');
+          } else {
+            const r = s * .053 * p.size;
+            if (p.color === '#FFF0A1' || p.color === '#FFE16E' || p.color === '#D5F8FF') star(ctx, x, y, r *
+              1.5, p.color);
+            else if (p.color === '#FFB4D4') {
+              ctx.save();
+              ctx.translate(x, y);
+              ctx.rotate(p.life * 6);
+              for (let i = 0; i < 5; i++) {
+                ctx.rotate(TAU / 5);
+                oval(ctx, 0, -r * .55, r * .32, r * .53, p.color);
+              }
+              ctx.restore();
+            } else line(ctx, [
+              [x, y],
+              [x + r * p.vx, y - r * p.vz]
+            ], p.color, 2.6);
+          }
+        }
+      ctx.globalAlpha = 1;
+      if (g.car.boost > 0) {
+        for (let i = 0; i < 42; i++) {
+          const a = TAU * i / 42,
+            k = .72 + .4 * ((this.time * 2 + i * .38) % 1);
+          line(ctx, [
+            [W * (.5 + Math.cos(a) * k * .5), H * (.5 + Math.sin(a) * k * .5)],
+            [W * (.5 + Math.cos(a) * k * .72), H * (.5 + Math.sin(a) * k * .72)]
+          ], '#BCF5FF9A', 1 + i % 3);
+        }
+      }
+      if (g.hit > 0) {
+        ctx.fillStyle = '#FFFFFF3A';
+        ctx.fillRect(0, 0, W, H);
+      }
+      for (const label of this.fx.labels)
+        if (label.life > 0) {
+          ctx.save();
+          ctx.translate(W * .5, H * .62 - s * (2.35 - label.life));
+          ctx.rotate(-.08);
+          ctx.transform(1, 0, -.18, 1, 0, 0);
+          ctx.globalAlpha = clamp(label.life * 4);
+          ctx.font = '900 ' + Math.min(32, W / 14) + 'px Arial Black, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = INK;
+          ctx.strokeText(label.text, 0, 0);
+          ctx.fillStyle = '#FFD166';
+          ctx.fillText(label.text, 0, 0);
+          ctx.restore();
+        }
+    }
+  }
+  root.DriftArt = {
+    Renderer,
+    drawCar,
+    drawCoin,
+    project,
+    Effects
+  };
+  if (typeof module !== 'undefined') module.exports = root.DriftArt;
+})(globalThis);
+
+</script>
+<script>
+(function (root) {
+  'use strict';
+  const C = root.DriftConfig || require('./config.js');
+  const T = root.DriftTrack || require('./track.js');
+  const P = C.physics,
+    DT = P.FIXED_DT,
+    HALF_PI = Math.PI / 2;
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+  const speedAt = d => Math.min(P.SPEED_BASE + P.SPEED_GAIN * d, P.SPEED_MAX);
+  const blankSave = () => ({
+    coins: 0,
+    best: 0,
+    record: 0,
+    owned: [0],
+    selected: 0,
+    muted: false,
+    misses: 0,
+    jumps: 0,
+    distance: 0,
+    earned: [],
+    daily: {
+      seed: 0,
+      best: 0,
+      medals: []
+    }
+  });
+
+  function carState() {
+    return {
+      x: 0,
+      y: 0,
+      z: 0,
+      vz: 0,
+      theta: HALF_PI,
+      omega: 0,
+      slip: 0,
+      roll: 0,
+      speed: 0,
+      coyoteTimer: 0,
+      airborne: false,
+      invulnerable: 0,
+      boost: 0,
+      squash: 0,
+      spin: 0
+    };
+  }
+  class Game {
+    constructor({
+      platform = root.Platform || require('./platform.js'),
+      emit = () => {},
+      seed
+    } = {}) {
+      this.platform = platform;
+      this.emit = emit;
+      const stored = platform.loadData();
+      this.data = Object.assign(blankSave(), stored && typeof stored === 'object' ? stored : {});
+      const save = this.data;
+      if (!Array.isArray(save.owned) || !save.owned.includes(0)) save.owned = [0];
+      if (!save.owned.includes(save.selected) || !C.cars[save.selected]) save.selected = 0;
+      if (!Array.isArray(save.earned)) save.earned = [];
+      // Old saves used the stat name for the original (higher) milestone.
+      const legacy = new Map([['misses', 'misses20'], ['distance', 'dist1000'], ['jumps', 'jumps50']]);
+      save.earned = [...new Set(save.earned.map(id => legacy.get(id) || id))];
+      if (!Array.isArray(save.daily?.medals)) save.daily = blankSave().daily;
+      for (const key of ['coins', 'best', 'record', 'jumps', 'misses', 'distance'])
+        if (!Number.isFinite(save[key]) || save[key] < 0) save[key] = 0;
+      this.fixedSeed = seed;
+      this.mode = 'endless';
+      this.state = 'IDLE';
+      this.stats = {
+        gameplayStart: 0,
+        gameplayStop: 0,
+        midgames: 0,
+        falls: 0
+      };
+      this.sessionTime = this.runs = this.accumulator = 0;
+      this.lastMidgame = this.lastReward = -Infinity;
+      this.lastFree = -2;
+      this.trial = null;
+      this.selectedBoosters = [false, false, false];
+      this.free = false;
+      this.reset();
+    }
+    save() {
+      this.platform.saveData(this.data);
+    }
+    reset() {
+      const today = T.dailySeed();
+      if (this.data.daily.seed !== today) this.data.daily = {
+        seed: today,
+        best: 0,
+        medals: []
+      };
+      this.seed = this.mode === 'daily' ? today : this.fixedSeed ?? Math.floor(Math.random() * 4294967296);
+      this.generator = new T.TrackGenerator(this.seed);
+      this.track = this.generator.generate(128);
+      this.cursor = 0;
+      this.car = carState();
+      this.carId = this.trial ?? this.data.selected;
+      this.score = this.points = this.distance = this.coins = this.elapsed = this.ticks = 0;
+      this.combo = 1;
+      this.comboTime = this.edgeTime = this.hit = this.slow = this.fallTime = 0;
+      this.onEdge = this.revived = this.doubled = this.pressed = false;
+      this.bank = this.distanceCoins = 0;
+      this.lastEdge = this.lastJump = this.lastPad = -100;
+      this.biome = this.previousBiome = 0;
+      this.blend = 1;
+      this.active = [false, false, false];
+      this.emit('reset');
+    }
+    transition(next) {
+      if (this.state === next) return;
+      if (this.state === 'PLAYING') {
+        this.platform.gameplayStop();
+        this.stats.gameplayStop++;
+      }
+      this.state = next;
+      if (next === 'PLAYING') {
+        this.stats.gameplayStart++;
+        this.platform.gameplayStart();
+      }
+      this.emit('state', next);
+    }
+    setMode(mode) {
+      if (!['IDLE', 'OVER'].includes(this.state)) return;
+      this.mode = mode;
+      this.transition('IDLE');
+      this.reset();
+    }
+    cost(flags = this.selectedBoosters) {
+      return flags.reduce((sum, on, i) => sum + (on && !(this.free && i !== 1) ? C.boosters[i].price : 0),
+        0);
+    }
+    toggleBooster(i) {
+      if (this.free && i !== 1) return;
+      const flags = this.selectedBoosters.slice();
+      flags[i] = !flags[i];
+      if (this.cost(flags) <= this.data.coins) this.selectedBoosters = flags;
+      else this.emit('short', this.cost(flags) - this.data.coins);
+    }
+    chooseCar(id) {
+      const car = C.cars[id];
+      if (!this.data.owned.includes(id)) {
+        if (this.data.coins < this.cost() + car.price) {
+          this.emit('short', this.cost() + car.price - this.data.coins);
+          return false;
+        }
+        this.data.coins -= car.price;
+        this.data.owned.push(id);
+        this.emit('unlock');
+      }
+      this.data.selected = id;
+      this.trial = null;
+      this.save();
+      return true;
+    }
+    start(pressed = true) {
+      if (!['IDLE', 'OVER'].includes(this.state) || this.busy) return;
+      if (this.state === 'OVER' || (this.mode === 'daily' && this.seed !== T.dailySeed())) this.reset();
+      this.runs++;
+      this.pressed = pressed;
+      this.active = this.selectedBoosters.slice();
+      this.data.coins -= this.cost();
+      this.selectedBoosters.fill(false);
+      this.free = false;
+      this.carId = this.trial ?? this.data.selected;
+      this.trial = null;
+      this.save();
+      this.transition('PLAYING');
+      this.emit('launch');
+    }
+    pause() {
+      this.pressed = false;
+      if (this.state === 'PLAYING') this.transition('PAUSED');
+    }
+    resume(held = false) {
+      if (this.state === 'PAUSED' && !this.busy) {
+        this.pressed = held;
+        this.transition('PLAYING');
+      }
+    }
+    openGarage() {
+      if (!['OVER', 'IDLE', 'PAUSED'].includes(this.state)) return;
+      this.returnTo = this.state;
+      this.transition('GARAGE');
+    }
+    async leaveGarage() {
+      if (this.state !== 'GARAGE' || this.busy) return;
+      if (this.returnTo === 'OVER' && this.canBreak()) await this.midgame();
+      if (this.returnTo === 'IDLE') this.carId = this.trial ?? this.data.selected;
+      this.transition(this.returnTo);
+    }
+    canBreak() {
+      return this.platform.isAdsEnabled() && this.runs > 1 && this.sessionTime >= 45 &&
+        Date.now() - this.lastMidgame >= 90000 && Date.now() - this.lastReward >= 90000;
+    }
+    async midgame() {
+      if (this.busy || !this.canBreak() ||
+        !(this.state === 'OVER' || (this.state === 'GARAGE' && this.returnTo === 'OVER'))) return;
+      this.busy = true;
+      this.lastMidgame = Date.now();
+      this.stats.midgames++;
+      try {
+        await new Promise(resolve => this.platform.requestMidgameAd(() => resolve()));
+      } catch {} finally {
+        this.busy = false;
+      }
+    }
+    async retry(held = true) {
+      if (this.state !== 'OVER' || this.busy || this.overTime < P.RESTART_LOCK) return;
+      if (this.canBreak()) await this.midgame();
+      this.start(held);
+    }
+    eligible(id, car) {
+      if (!this.platform.isAdsEnabled() || this.busy) return false;
+      switch (id) {
+        case 'dr_revive_save':
+          return this.state === 'OVER' && !this.revived && !this.doubled && this.overTime < 5;
+        case 'dr_free_booster':
+          return ['IDLE', 'OVER'].includes(this.state) && !this.free && this.runs - this.lastFree >= 2;
+        case 'dr_double_coins':
+          return this.state === 'OVER' && this.bank >= 25 && !this.doubled;
+        case 'dr_car_trial':
+          return this.state === 'GARAGE' && car >= 10 && car < 16 && !this.data.owned.includes(car) && this
+            .trial !== car;
+        default:
+          return false;
+      }
+    }
+    async reward(id, car) {
+      if (!this.eligible(id, car)) return false;
+      this.busy = true;
+      let ok = false;
+      try {
+        // Promise settlement accepts only the first callback, including synchronous
+        // dismissals from the standalone adapter. No host return value is used.
+        ok = await new Promise(resolve => {
+          this.platform.requestRewardedAd(id, () => resolve(true), () => resolve(false));
+        });
+      } catch {} finally {
+        this.busy = false;
+      }
+      if (!ok) {
+        this.emit('unavailable');
+        return false;
+      }
+      this.lastReward = Date.now();
+      if (id === 'dr_revive_save') {
+        this.revived = true;
+        this.respawn(P.REVIVE_SHIELD);
+        this.transition('PLAYING');
+      } else if (id === 'dr_free_booster') {
+        this.lastFree = this.runs;
+        this.free = true;
+        this.selectedBoosters[0] = this.selectedBoosters[2] = true;
+      } else if (id === 'dr_double_coins') {
+        this.doubled = true;
+        this.data.coins += this.bank;
+        this.emit('double', this.bank);
+        this.save();
+      } else {
+        this.trial = car;
+      }
+      return true;
+    }
+    bonus(name, amount) {
+      this.data.coins += amount;
+      this.save();
+      this.emit('bonus', {
+        name,
+        amount
+      });
+      this.platform.happytime(0.6);
+    }
+    milestones() {
+      const data = this.data;
+      data.distance = Math.max(data.distance, Math.floor(this.distance));
+      for (const a of C.achievements) {
+        if (data[a.key] >= a.target && !data.earned.includes(a.id)) {
+          data.earned.push(a.id);
+          this.bonus(a.name, a.reward);
+        }
+      }
+      if (this.mode !== 'daily') return;
+      data.daily.best = Math.max(data.daily.best, Math.floor(this.distance));
+      for (const medal of C.daily) {
+        if (this.distance >= medal.distance && !data.daily.medals.includes(medal.distance)) {
+          data.daily.medals.push(medal.distance);
+          this.bonus('Daily ' + medal.distance + ' m', medal.reward);
+        }
+      }
+    }
+    get wallet() {
+      const distance = this.bank ? Math.floor(this.distance / 10) : this.distanceCoins;
+      const pending = Math.floor(this.coins) + distance - this.bank;
+      return this.data.coins + Math.max(0, pending);
+    }
+    settle() {
+      // Deposit only the unpaid difference if a rewarded revive extended this run.
+      const total = Math.floor(this.coins) + Math.floor(this.distance / 10);
+      this.data.coins += total - this.bank;
+      this.bank = total;
+      this.newBest = this.score > this.data.best;
+      this.data.best = Math.max(this.score, this.data.best);
+      this.data.record = Math.max(Math.floor(this.distance), this.data.record);
+      this.save();
+      this.overTime = 0;
+      this.transition('OVER');
+      if (this.newBest) this.platform.happytime(0.45);
+    }
+    step(dt, input) {
+      this.accumulator += clamp(dt, 0, P.MAX_DT);
+      while (this.accumulator + 1e-10 >= DT) {
+        this.accumulator -= DT;
+        if (this.state === 'PLAYING' && input !== undefined)
+          this.pressed = typeof input === 'function' ? !!input(this) : !!input;
+        this.fixedStep();
+      }
+    }
+    fixedStep() {
+      const c = this.car;
+      if (this.state === 'OVER') {
+        if (!this.busy) this.overTime = Math.round(this.overTime / DT + 1) * DT;
+        return;
+      }
+      if (this.state === 'FALLING') {
+        this.fallTime += DT;
+        c.vz += P.GRAVITY * DT;
+        c.z += c.vz * DT;
+        c.spin += DT * 7;
+        c.x += Math.cos(c.theta) * DT * c.speed * 0.32;
+        c.y += Math.sin(c.theta) * DT * c.speed * 0.32;
+        if (this.fallTime >= 0.62) this.settle();
+        return;
+      }
+      if (this.state !== 'PLAYING') return;
+      this.sessionTime += DT;
+      this.ticks++;
+      this.elapsed = this.ticks * DT;
+      if (this.slow > 0) {
+        this.slow -= DT;
+        c.z -= DT * 0.35;
+        if (this.slow <= 1e-9) {
+          this.slow = 0;
+          this.respawn(P.SAVE_SHIELD);
+        }
+        return;
+      }
+      this.hit = Math.max(0, this.hit - DT);
+      this.comboTime -= DT;
+      if (this.comboTime <= 0) this.combo = 1;
+      c.invulnerable = Math.max(0, c.invulnerable - DT);
+      c.boost = Math.max(0, c.boost - DT);
+      c.squash = Math.max(0, c.squash - DT * 4);
+      const oldDepth = c.x + c.y;
+      if (!c.airborne) {
+        c.speed = speedAt(this.distance) * (c.boost > 0 ? P.BOOST_MULT : 1);
+        this.steer();
+      } else {
+        c.z += c.vz * DT + 0.5 * P.GRAVITY * DT * DT;
+        c.vz += P.GRAVITY * DT;
+        if (c.z <= 0) {
+          c.airborne = false;
+          c.z = c.vz = 0;
+          c.squash = 1;
+          this.data.jumps++;
+          this.emit('land');
+        }
+      }
+      c.x += Math.cos(c.theta) * c.speed * DT;
+      c.y += Math.sin(c.theta) * c.speed * DT;
+      const depth = c.x + c.y;
+      const travel = depth - oldDepth;
+      this.distance += travel;
+      // Show the existing 1 coin / 10 m conversion in batches. Settlement still
+      // deposits the full distance award exactly once, including the remainder.
+      const checkpoint = C.distanceCheckpoint;
+      if (this.distance >= this.distanceCoins * 10 + checkpoint) {
+        this.distanceCoins += checkpoint / 10;
+        this.emit('bonus', { name: this.distanceCoins * 10 + ' m', amount: checkpoint / 10 });
+      }
+      const track = this.track;
+      while (track[this.cursor + 1].distance < depth + 0.5) this.cursor++;
+      if (this.cursor >= 80) {
+        track.splice(0, 64);
+        track.push(...this.generator.generate(64));
+        this.cursor -= 64;
+      }
+      const tile = track[this.cursor];
+      const margin = this.roadMargin();
+      if (!c.airborne) {
+        if (margin < -P.COYOTE_SPACE * (1 + C.cars[this.carId].grip)) {
+          if (!c.invulnerable) {
+            if (!c.coyoteTimer) c.coyoteTimer = P.COYOTE_TIME;
+            c.coyoteTimer -= DT;
+            if (c.coyoteTimer <= 1e-9) return this.crash();
+          } else if (margin < -0.45) {
+            this.respawn(c.invulnerable);
+            return;
+          }
+        } else {
+          this.checkEdge(margin);
+          c.coyoteTimer = 0;
+          this.features();
+        }
+      }
+      this.collect();
+      this.points += travel * (tile.narrow ? 1.5 : 1) * (this.active[1] ? 2 : 1);
+      this.score = Math.floor(this.points);
+      const next = C.biomeIndex(this.distance);
+      if (next !== this.biome) {
+        this.previousBiome = this.biome;
+        this.biome = next;
+        this.blend = 0;
+        this.emit('biome', next);
+      }
+      this.blend = Math.min(1, this.blend + DT / 8);
+      this.milestones();
+      this.emit('motion');
+    }
+    steer(held = this.pressed) {
+      const c = this.car;
+      c.omega = clamp(c.omega + (held ? -1 : 1) * P.K_STEER * DT, -P.OMEGA_MAX, P.OMEGA_MAX);
+      c.theta = clamp(c.theta + c.omega * DT, 0, HALF_PI);
+      if (c.theta === 0 || c.theta === HALF_PI) c.omega = 0;
+      const target = clamp(-c.omega * P.SLIP_GAIN, -P.SLIP_MAX, P.SLIP_MAX);
+      c.slip += (target - c.slip) * (1 - Math.exp(-P.SLIP_RESPONSE * DT));
+      c.roll = clamp(c.omega * P.ROLL_GAIN, -P.ROLL_MAX, P.ROLL_MAX);
+    }
+    roadMargin() {
+      const {
+        x,
+        y
+      } = this.car;
+      let best = -Infinity;
+      for (let i = Math.max(0, this.cursor - 3); i <= this.cursor + 3; i++) {
+        const t = this.track[i],
+          a = Math.abs(x - t.x),
+          b = Math.abs(y - t.y);
+        const along = t.dx ? a : b,
+          lateral = t.dx ? b : a;
+        if (along <= 0.501) best = Math.max(best, t.halfWidth - lateral);
+        if (t.turn || t.landing || t.ramp || t.index === 0)
+          best = Math.max(best, t.halfWidth - Math.max(a, b));
+      }
+      return best;
+    }
+    checkEdge(margin) {
+      const c = this.car,
+        t = this.track[this.cursor];
+      const outside = t.turn ? (c.x - t.x) * (t.dx - t.dy) > 0 || (c.y - t.y) * (t.dy - t.dx) > 0 : true;
+      this.onEdge = margin < Math.max(P.EDGE, t.halfWidth * 0.18) && outside;
+      if (this.onEdge) {
+        if (Math.abs(c.slip) > 0.08 || this.edgeTime > 0 || t.narrow) this.edgeTime += DT;
+      }
+      if (c.coyoteTimer > 0 || (!this.onEdge && this.edgeTime >= 0.22)) {
+        if (t.index - this.lastEdge >= 2) {
+          this.lastEdge = t.index;
+          this.coins += 3;
+          this.combo = this.combo === 1 ? 2 : this.combo === 2 ? 3 : 5;
+          this.comboTime = 4;
+          this.points += 10 * this.combo * (this.active[1] ? 2 : 1);
+          this.data.misses++;
+          this.hit = 0.035;
+          this.emit('near', this.combo);
+        }
+        this.edgeTime = 0;
+      }
+      if (!this.onEdge) this.edgeTime = 0;
+    }
+    features() {
+      const c = this.car;
+      c.z = 0;
+      for (let i = Math.max(this.cursor - 1, 0); i <= this.cursor + 3; i++) {
+        const t = this.track[i];
+        const delta = (c.x - t.x) * t.dx + (c.y - t.y) * t.dy;
+        if (t.ramp && t.index !== this.lastJump && delta >= -P.RAMP) {
+          c.z = 0.32 * clamp(1 + delta / P.RAMP, 0, 1);
+          if (delta >= 0) {
+            this.lastJump = t.index;
+            c.airborne = true;
+            c.vz = P.JUMP;
+            this.emit('jump');
+          }
+        }
+        if (t.boost && t.index !== this.lastPad && Math.abs(delta) < 0.46) {
+          this.lastPad = t.index;
+          c.boost = P.BOOST_TIME;
+          c.invulnerable = Math.max(c.invulnerable, P.BOOST_SHIELD);
+          this.emit('boost');
+        }
+      }
+    }
+    collect() {
+      const c = this.car,
+        radius = this.active[2] ? P.MAGNET : 0.52 * (1 + C.cars[this.carId].pickup);
+      for (let i = Math.max(this.cursor - 6, 0); i <= this.cursor + 5; i++) {
+        for (const coin of this.track[i].coins) {
+          if (coin.taken) continue;
+          const dx = coin.x - c.x,
+            dy = coin.y - c.y;
+          if (dx * dx + dy * dy <= radius * radius) {
+            coin.taken = true;
+            this.coins += (coin.kind === 'gold' ? 3 : 1) * (c.boost > 0 ? 2 : 1) * (this.biome === 3 ? 1.5 :
+              1);
+            this.emit('coin', coin);
+          }
+        }
+      }
+    }
+    crash() {
+      this.car.coyoteTimer = 0;
+      this.edgeTime = 0;
+      if (this.active[0]) {
+        this.active[0] = false;
+        this.slow = P.SAVE_TIME;
+        this.emit('shield');
+      } else {
+        this.stats.falls++;
+        this.fallTime = 0;
+        this.car.vz = 0;
+        this.transition('FALLING');
+        this.emit('crash');
+      }
+    }
+    respawn(duration) {
+      let tile = this.track[this.cursor];
+      if (tile.ramp || (tile.index === this.lastJump && !tile.landing)) tile = this.track[++this.cursor];
+      const right = tile.out === 'x';
+      Object.assign(this.car, carState(), {
+        x: tile.x,
+        y: tile.y,
+        theta: right ? 0 : HALF_PI,
+        invulnerable: duration
+      });
+      this.pressed = right;
+      this.onEdge = false;
+      this.emit('respawn');
+    }
+    snapshot() {
+      return JSON.parse(JSON.stringify({
+        state: this.state,
+        mode: this.mode,
+        seed: this.seed,
+        distance: this.distance,
+        score: this.score,
+        coins: this.coins,
+        elapsed: this.elapsed,
+        ticks: this.ticks,
+        car: this.car,
+        carId: this.carId,
+        biome: this.biome,
+        combo: this.combo,
+        pressed: this.pressed,
+        tile: this.track[this.cursor],
+        stats: this.stats,
+        data: this.data,
+        active: this.active,
+        runs: this.runs,
+        sessionTime: this.sessionTime,
+        overTime: this.overTime,
+        busy: !!this.busy
+      }));
+    }
+  }
+  // Integral of forward velocity during the 30-tick steering arc. This controller
+  // only changes the binary input, and sees the same track and car as a player.
+  function autoBot(g) {
+    const c = g.car;
+    if (g.ticks === 0) return true;
+    if (c.airborne || c.theta > 0 && c.theta < HALF_PI) return g.pressed;
+    const x = c.theta === 0;
+    for (let i = Math.max(0, g.cursor - 2); i < g.cursor + 20; i++) {
+      const t = g.track[i];
+      if (!t.turn || t.axis !== (x ? 'x' : 'y')) continue;
+      const left = x ? t.x - c.x : t.y - c.y;
+      if (left < -0.1) continue;
+      const v = speedAt(g.distance);
+      const lead = v * (0.177249 + 0.28 * Math.min(c.boost, 0.177249) - DT / 2);
+      if (left > Math.max(1.5, lead)) return x;
+      return left <= lead ? !x : x;
+    }
+    return x;
+  }
+  const api = {
+    Game,
+    autoBot,
+    speedAt,
+    blankSave,
+    FIXED_DT: DT
+  };
+  root.DriftGame = api;
+  if (typeof module !== 'undefined') module.exports = api;
+})(globalThis);
+
+</script>
+<script>
+(function (root) {
+  'use strict';
+  const C = root.DriftConfig || require('./config.js');
+  const A = root.DriftArt || require('./art.js');
+  const icons = {
+    coin: '<circle cx="16" cy="16" r="14" fill="#F28A0F"/><circle cx="17" cy="15" r="12" fill="#FFBE13" stroke="#FFF292"/><circle cx="17" cy="15" r="8" fill="#FFA70A" stroke="#E17A07"/><path d="m17 8 4 7-4 7-4-7z" fill="#FFF6B4" stroke="none"/><path d="M4 9h8M8 5v8" stroke="white"/>',
+    trophy: '<path fill="#FFAA18" d="M6 4h20v12l-10 7-10-7z"/><path fill="#FFDC47" d="M8 3h16v8q0 8-6 10v4h5v5H9v-5h5v-4q-6-2-6-10z"/><path d="M7 6H2q0 10 7 9M25 6h5q0 10-7 9" fill="#FFBB16"/><path d="M12 7v5" stroke="white"/>',
+    audio: '<path d="M3 11h6l8-7v24l-8-7H3z" fill="currentColor"/><path d="M21 11q5 5 0 10M25 6q10 10 0 20" fill="none" stroke-width="3"/>',
+    mute: '<path d="M2 11h6l8-7v24l-8-7H2z" fill="currentColor"/><path d="m21 12 8 8m0-8-8 8" stroke-width="3"/>',
+    pause: '<path d="M7 5h6v22H7zm12 0h6v22h-6z" fill="currentColor"/>',
+    play: '<path d="M7 4v24l20-12z" fill="currentColor"/>',
+    close: '<path d="M6 6l20 20M6 26 26 6" stroke-width="5"/>',
+    retry: '<path d="M24 10a11 11 0 1 0 2 11" fill="none" stroke-width="4"/><path d="M27 4v10H17z" fill="currentColor"/>',
+    garage: '<path d="M2 14 16 3l14 11v14H2z" fill="#FFB319"/><path d="m1 13 15-11 15 11" stroke-width="3"/><path d="M6 28V14h20v14" fill="#37435F"/><path d="m5 22 4-2 2-4h10l2 4 4 2v6H5z" fill="#FF592E"/><path d="M10 21h12l-2-4h-8z" fill="#D2F4FF"/><path d="M8 24h2m12 0h2" stroke="white"/>',
+    daily: '<rect x="3" y="5" width="26" height="24" rx="4" fill="white"/><path d="M3 12V8q0-3 3-3h20q3 0 3 3v4z" fill="#FF532C"/><path d="M10 3v4m12-4v4" stroke-width="3"/><path d="m16 13 2 4 5 1-3.5 3 .5 5-4-2-4 2 .5-5L9 18l5-1z" fill="#FFC320" stroke-width="1.6"/>',
+    lightning: '<path d="M18 2 5 18h9l-1 12 15-18H17l4-10z" fill="#FFBD17"/>',
+    shield: '<path d="M3 7 16 2l13 5q0 17-13 23Q3 24 3 7Z" fill="#43BCF6"/><path d="M16 6 7 10q1 10 9 15Z" fill="#CDF7FF" stroke="none"/>',
+    double: '<text x="16" y="24" font-size="21" font-weight="1000" font-style="italic" fill="#FFD256" stroke="none" text-anchor="middle">2×</text>',
+    magnet: '<path d="M3 4h9v14a4 4 0 0 0 8 0V4h9v14a13 13 0 0 1-26 0Z" fill="#F04D53"/><path d="M3 4h9v7H3zm17 0h9v7h-9z" fill="white"/>',
+    film: '<rect x="2" y="5" width="28" height="22" rx="3" fill="none" stroke="white" stroke-width="2.6"/><path d="M6 9v14M26 9v14" stroke="white" stroke-dasharray="1 5"/><path d="M12 10v12l10-6Z" fill="white" stroke="none"/>',
+    mouse: '<rect x="6" y="1.5" width="20" height="29" rx="10" fill="white"/><path d="M6 14h10V2Q6 2 6 12Z" fill="#FFBA23"/><path d="M6 14h20M16 2v9"/><rect x="14.5" y="8" width="3" height="5" rx="1.5" fill="white" stroke-width="1"/>',
+    finger: '<circle cx="12" cy="10" r="8" fill="#FFCA32" stroke="white"/><path d="M10 21V9a2.5 2.5 0 1 1 5 0v7q2-3 5 0 3-2 5 1 5-1 4 5l-3 8H13L4 21q-2-5 3-3Z" fill="white"/>',
+    check: '<path d="m5 16 7 7L27 8" fill="none" stroke="#FFCF43" stroke-width="5"/>'
+  };
+  const icon = (key) =>
+    '<svg class="icon" aria-hidden="true" viewBox="0 0 32 32" stroke="#141824" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">' +
+    icons[key] + '</svg>';
+  const button = (action, label, body, classes = '') => '<button type="button" class="' + classes +
+    '" data-action="' + action + '" aria-label="' + label + '" title="' + label + '">' + body + '</button>';
+  const square = (action, label, key) => button(action, label, icon(key), 'square');
+  const pill = (count, kind = 'coin', cls = '') => '<div class="pill ' + cls + '">' + icon(kind) + '<span>' +
+    count + '</span></div>';
+  const boostKeys = ['shield', 'double', 'magnet'];
+
+  // Original cut-corner racing alphabet. All outlines are stroked before fills
+  // so the two words read as a single die-cut badge at small resolutions.
+  function logo(canvas) {
+    const ctx = canvas.getContext('2d');
+    const glyphs = {
+      D: 'M0 0H43L56 13V57L43 70H0ZM20 16V54H32L36 50V20L32 16Z',
+      R: 'M0 0H46L56 10V35L46 44L58 70H36L26 47H20V70H0ZM20 16V31H33L36 28V19L33 16Z',
+      I: 'M0 0H21V70H0Z',
+      F: 'M0 0H52V17H20V29H47V45H20V70H0Z',
+      T: 'M0 0H57V18H39V70H18V18H0Z',
+      G: 'M12 0H56V17H24L20 21V49L24 53H37V42H29V28H56V70H12L0 58V12Z',
+      E: 'M0 0H51V16H20V27H46V42H20V54H51V70H0Z'
+    };
+    ctx.scale(2, 2);
+    ctx.translate(83, 25);
+    ctx.transform(1, 0, -.22, 1, 0, 0);
+    ctx.lineJoin = 'round';
+    const paths = [];
+    let x = 0;
+    for (const key of 'DRIFT RIDGE') {
+      if (key === ' ') {
+        x += 14;
+        continue;
+      }
+      paths.push({
+        x,
+        path: new Path2D(glyphs[key])
+      });
+      x += ({
+        D: 56,
+        R: 58,
+        I: 21,
+        F: 52,
+        T: 57,
+        E: 51,
+        G: 56
+      } [key]) + 4;
+    }
+    const stroke = (width, color, dy) => {
+      for (const item of paths) {
+        ctx.save();
+        ctx.translate(item.x, dy);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.stroke(item.path);
+        ctx.restore();
+      }
+    };
+    const gradient = (a, b, c) => {
+      const g = ctx.createLinearGradient(0, 0, 0, 70);
+      g.addColorStop(0, a);
+      g.addColorStop(.48, b);
+      g.addColorStop(.49, c);
+      g.addColorStop(1, b);
+      return g;
+    };
+    const colors = [gradient('#FFFFFF', '#FFFFFF', '#B4D8F7'), gradient('#FFF495', '#FFCB27', '#FF8C10')];
+    for (let k = 0; k < 3; k++) {
+      ctx.fillStyle = k === 1 ? '#FFF7E6' : '#141824';
+      ctx.fill(new Path2D('M-6 ' + (10 + k * 19) + 'h-' + (66 - k * 13) + 'l64 12Z'));
+    }
+    stroke(18, '#141824', 9);
+    stroke(18, '#141824', 0);
+    stroke(10, '#39465D', 6);
+    stroke(8, '#141824', 0);
+    paths.forEach(({
+      x,
+      path
+    }, i) => {
+      ctx.save();
+      ctx.translate(x, 0);
+      ctx.fillStyle = colors[+(i >= 5)];
+      ctx.fill(path, 'evenodd');
+      ctx.restore();
+    });
+  }
+
+  class UI {
+    constructor(game, audio, element) {
+      this.g = game;
+      this.audio = audio;
+      this.el = element;
+      this.focus = game.data.selected;
+      this.key = '';
+      this.locked = false;
+      this.update(0);
+    }
+    toast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      this.toastUntil = this.g.state === 'PLAYING' ? this.g.elapsed + 1.8 : null;
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => this.clearToast(), 1800);
+    }
+    event(name, data) {
+      if (name === 'bonus') this.toast(data.name + '  +' + data.amount);
+      if (name === 'biome') this.toast(C.biomes[data].name);
+      if (name === 'short') this.toast(data + ' more coins needed');
+      if (name === 'unavailable') this.toast('Video unavailable');
+      if (name === 'double') {
+        this.toast('+' + data + ' coins');
+        this.flyCoins();
+      }
+      if (name === 'state' && ['PLAYING', 'GARAGE', 'OVER', 'PAUSED'].includes(data)) this.clearToast();
+    }
+    clearToast() {
+      clearTimeout(this.timer);
+      this.toastUntil = null;
+      document.getElementById('toast').textContent = '';
+    }
+    flyCoins() {
+      const rect = this.el.querySelector('.results')?.getBoundingClientRect();
+      const bank = this.el.querySelector('.balance')?.getBoundingClientRect();
+      if (!rect || !bank) return;
+      for (let i = 0; i < 10; i++) {
+        const coin = document.createElement('div');
+        coin.className = 'flying';
+        coin.innerHTML = icon('coin');
+        document.body.appendChild(coin);
+        const x = rect.left + rect.width * .83 - 14,
+          y = rect.top + 16;
+        const translate = (x, y) => 'translate(' + x + 'px,' + y + 'px)';
+        const animation = coin.animate([{
+            transform: translate(x, y) + ' scale(.55)',
+            opacity: 0
+          },
+          {
+            transform: translate(x + Math.sin(i) * 48, y - 37) + ' scale(1.12)',
+            opacity: 1,
+            offset: .35
+          },
+          {
+            transform: translate(bank.x + 10, bank.y + 5) + ' scale(.76)',
+            opacity: 1
+          }
+        ], {
+          duration: 580,
+          delay: i * 45,
+          easing: 'ease-in-out'
+        });
+        animation.onfinish = () => coin.remove();
+      }
+    }
+    ad(id, label, body) {
+      if (!this.g.eligible(id, this.focus)) return '';
+      return button(id, label, icon('film') + body, 'ad').replace('<button ', '<button id="' + id + '" ');
+    }
+    boosters() {
+      const g = this.g;
+      return '<div class="row boosters">' + C.boosters.map((b, i) => {
+        const selected = g.selectedBoosters[i];
+        return button('boost' + i, b.name + ' · ' + b.price, icon(boostKeys[i]) +
+          '<span class="row">' + (selected ? icon('check') : icon('coin') + b.price) + '</span>',
+          'booster' + (selected ? ' selected' : ''));
+      }).join('') + this.ad('dr_free_booster', 'Free Car Insurance and Coin Magnet', icon('shield') +
+        '+' + icon('magnet')) + '</div>';
+    }
+    medals(live = false) {
+      if (this.g.mode !== 'daily') return '';
+      return '<div class="medals ' + (live ? 'live' : '') + '">' + C.daily.map(({
+        distance,
+        reward
+      }, i) => {
+        const won = this.g.data.daily.medals.includes(distance);
+        return '<span>' + icon('trophy').replace('#FFDC47', ['#DF8E60', '#C5D7E6', '#FFDC47'][i]) +
+          distance + 'm<strong>' + (won ? '✓' : '+' + reward) + '</strong></span>';
+      }).join('') + '</div>';
+    }
+    home() {
+      const g = this.g,
+        daily = g.mode === 'daily';
+      return '<canvas class="logo" width="1280" height="252" aria-label="Drift Ridge"></canvas>' +
+        '<div class="hint row">' + (this.touch ? icon('finger') :
+          '<span class="key">SPACE</span><span class="slash">/</span>' + icon('mouse')) + '</div>' +
+        button('garage', 'Garage', icon('garage') + 'Garage', 'garageBtn homeBtn') +
+        button('daily', 'Daily Ridge', icon('daily') + (daily ? 'Daily ✓' : 'Daily Ridge'),
+          'dailyBtn homeBtn' + (daily ? ' primary' : '')) +
+        this.medals();
+    }
+    display() {
+      const g = this.g;
+      const playing = g.state !== 'IDLE';
+      const currency = playing ? g.wallet : g.data.coins;
+      const best = g.mode === 'daily' ? g.data.daily.best + 'm' : g.data.best;
+      return '<div class="wallet">' + pill(currency) + pill(best, 'trophy', 'best') + '</div>' +
+        '<div class="row tools">' + (playing ? square('pause', 'Pause', 'pause') : square('boosters',
+          'Boosters', 'lightning')) +
+        square('mute', g.data.muted ? 'Sound on' : 'Sound off', g.data.muted ? 'mute' : 'audio') +
+        '</div>' +
+        (playing ? '<div class="score"><span></span><small>m</small><b></b></div><div class="row status">' +
+          g.active.map((on, i) => on ? icon(boostKeys[i]) : '').join('') + '</div>' + this.medals(true) :
+          this.home());
+    }
+    panel(content, extra = '') {
+      return '<div class="veil"><section class="panel ' + extra + '" role="dialog">' + content +
+        '</section></div>';
+    }
+    header(name, action) {
+      return '<div class="panelHeader"><h1>' + name + '</h1>' + pill(this.g.data.coins) + square(action,
+        'Close', 'close') + '</div>';
+    }
+    over() {
+      const g = this.g;
+      const revive = this.ad('dr_revive_save', 'Revive', icon('shield') +
+        'Revive<span class="ring"></span>');
+      const double = this.ad('dr_double_coins', 'Double coins', icon('coin') + '2×');
+      return this.panel('<div class="panelHeader summaryHeader"><h1 class="' + (g.newBest ? 'gold' : '') +
+        '">' + (g.newBest ? 'New best!' : g.mode === 'daily' ? 'Daily Ridge' : 'Run complete') + '</h1>' +
+        pill(g.data.coins, 'coin', 'balance') + '</div>' +
+        '<div class="results"><span>Distance<b>' + Math.floor(g.distance) + 'm</b></span><span>Score<b>' +
+        g.score +
+        '</b></span><span>Coins<b class="row">' + icon('coin') + '+' + g.bank * (g.doubled ? 2 : 1) +
+        '</b></span></div>' +
+        '<div class="row actions">' + square('garage', 'Garage', 'garage') + button('retry', 'Retry',
+          icon('retry') + 'Retry', 'primary') +
+        square('daily', 'Daily Ridge', 'daily') + '</div>' +
+        (revive || double ? '<div class="row actions">' + revive + double + '</div>' : '') + this
+        .boosters());
+    }
+    garage() {
+      const data = this.g.data;
+      const tiles = C.cars.map((c, i) => button('car' + i, c.name,
+        '<canvas width="204" height="150"></canvas><span class="row">' +
+        (data.owned.includes(i) ? (data.selected === i ? icon('check') : 'Owned') : icon('coin') + c
+          .price) + '</span>',
+        'tile' + (i === this.focus ? ' chosen' : ''))).join('');
+      const car = C.cars[this.focus];
+      const perk = car.grip ? 'Edge grip +' + Math.round(car.grip * 100) + '%' : car.pickup ? 'Pickup +' +
+        Math.round(car.pickup * 100) + '%' : 'Standard handling';
+      const label = data.owned.includes(car.id) ? (car.id === data.selected ? 'Equipped' : 'Equip') : icon(
+        'coin') + car.price;
+      return this.panel(this.header('Garage', 'close') + '<div class="grid">' + tiles + '</div>' +
+        '<div class="showcase"><canvas width="460" height="320"></canvas><div class="model"><strong>' +
+        car.name +
+        '</strong><small>' + car.description + '</small><small class="perk">' + perk +
+        '</small><div class="row">' + button('buy', car.name, label, 'primary') +
+        this.ad('dr_car_trial', 'One-run trial', icon('garage') + 'Trial') + '</div></div></div>', 'shop');
+    }
+    render() {
+      const g = this.g;
+      if (this.boostPanel) return this.panel(this.header('Boosters', 'close') +
+        this.boosters() + '<div class="boostDetails">' + C.boosters.map((b, i) =>
+          '<div class="row">' + icon(boostKeys[i]) + '<b>' + b.name + '</b><small>' + ['One rescue',
+            '2× points', '2.6 tile range'
+          ][i] + '</small></div>').join('') + '</div>');
+      if (g.state === 'GARAGE') return this.garage();
+      if (g.state === 'OVER') return this.over();
+      if (g.state === 'PAUSED') return this.panel('<h1>Paused</h1><div class="row">' +
+        button('resume', 'Resume', icon('play') + 'Resume', 'primary') + square('garage', 'Garage',
+          'garage') +
+        square('mute', 'Toggle sound', g.data.muted ? 'mute' : 'audio') + '</div>');
+      return this.display();
+    }
+    update(time) {
+      const g = this.g;
+      if (this.toastUntil != null && g.elapsed >= this.toastUntil) this.clearToast();
+      this.touch = g.platform.getDeviceType() === 'mobile';
+      const key = [this.touch, g.state, g.mode, g.data.muted, g.data.coins, g.platform.isAdsEnabled(), g.overTime < 5, g
+        .busy,
+        g.active.join(''), g.selectedBoosters.join(''), g.data.daily.medals.length, this.focus, this
+        .boostPanel, this.boostName, g.trial
+      ].join('|');
+      if (key !== this.key) {
+        this.key = key;
+        this.el.className = g.mode === 'daily' ? 'dailyOn' : '';
+        this.el.innerHTML = this.render();
+        this.el.inert = !!g.busy;
+        const canvas = this.el.querySelector('.logo');
+        if (canvas) logo(canvas);
+        this.count = this.el.querySelector('.wallet .pill span');
+        this.distance = this.el.querySelector('.score span');
+        this.score = this.el.querySelector('.score b');
+        this.ring = this.el.querySelector('.ring');
+        this.retry = this.el.querySelector('[data-action="retry"]');
+        const selected = this.el.querySelector('.chosen');
+        if (selected) selected.setAttribute('aria-pressed', 'true');
+        this.models = [...this.el.querySelectorAll('.tile canvas,.showcase canvas')];
+        this.lastPreview = -1;
+      }
+      if (this.distance) {
+        const count = String(g.wallet);
+        const distance = String(Math.floor(g.distance));
+        if (this.count.textContent !== count) this.count.textContent = count;
+        if (this.distance.textContent !== distance) this.distance.textContent = distance;
+        const score = g.score + ' PTS' + (g.combo > 1 ? '  ×' + g.combo : '');
+        if (this.score.textContent !== score) this.score.textContent = score;
+      }
+      if (this.ring) this.ring.style.setProperty('--left', Math.max(0, 1 - g.overTime / 5) * 360 + 'deg');
+      if (this.retry) this.retry.disabled = g.overTime < C.RESTART_LOCK;
+      if (this.models.length && time - this.lastPreview >= 1 / 30) {
+        this.lastPreview = time;
+        this.models.forEach((canvas, i) => {
+          const ctx = canvas.getContext('2d');
+          const big = i === 16,
+            id = big ? this.focus : i;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const ratio = big ? 2.07 : .95;
+          ctx.save();
+          ctx.scale(ratio, ratio);
+          ctx.fillStyle = '#10183360';
+          ctx.beginPath();
+          ctx.ellipse(107, 113, 72, 19, -.15, 0, Math.PI * 2);
+          ctx.fill();
+          const a = big ? Math.sin(time * 1.8) * .42 : .045 * Math.cos(time * 2 + i);
+          A.drawCar(ctx, 107, 110, 119, id, a, time, 0, 0, 0, 0, big ? Math.sin(time) * 5 + 5 : 4);
+          ctx.restore();
+        });
+      }
+    }
+    async act(action) {
+      const g = this.g;
+      if (this.locked || g.busy) return;
+      this.audio.event('click');
+      if (action.startsWith('dr_')) {
+        this.locked = true;
+        const ok = await g.reward(action, this.focus);
+        this.locked = false;
+        if (ok && action === 'dr_car_trial') {
+          this.toast('Trial ready');
+          await g.leaveGarage();
+        }
+        return;
+      }
+      switch (action) {
+        case 'garage':
+          this.focus = g.trial ?? g.data.selected;
+          g.openGarage();
+          break;
+        case 'close':
+          if (this.boostPanel) this.boostPanel = false;
+          else await g.leaveGarage();
+          break;
+        case 'daily':
+          g.setMode(g.mode === 'daily' ? 'endless' : 'daily');
+          break;
+        case 'pause':
+          g.pause();
+          break;
+        case 'resume':
+          g.resume(g.car.theta < Math.PI / 4);
+          break;
+        case 'boosters':
+          this.boostPanel = true;
+          this.boostName = '';
+          break;
+        case 'buy':
+          if (g.chooseCar(this.focus)) await g.leaveGarage();
+          break;
+        case 'retry':
+          await g.retry(true);
+          break;
+        case 'mute':
+          g.data.muted = !g.data.muted;
+          this.audio.setMuted(g.data.muted);
+          g.save();
+          break;
+        default:
+          if (action.startsWith('car')) this.focus = Number(action.slice(3));
+          if (action.startsWith('boost')) {
+            const i = Number(action.slice(5));
+            this.boostName = C.boosters[i].name;
+            g.toggleBooster(i);
+            if (!this.boostPanel && g.selectedBoosters[i]) this.toast(this.boostName);
+          }
+      }
+    }
+    rects() {
+      return [...this.el.querySelectorAll('button,.wallet .pill,.logo,.hint,.score,.medals,.status')].map(
+        el => ({
+          name: el.dataset.action || el.className,
+          ...el.getBoundingClientRect().toJSON()
+        }));
+    }
+  }
+  root.DriftUI = {
+    UI,
+    logo
+  };
+  if (typeof module !== 'undefined') module.exports = root.DriftUI;
+})(globalThis);
+
+</script>
+<script>
+(function (root) {
+  'use strict';
+  if (typeof document === 'undefined') return;
+  const platform = root.Platform;
+  const init = platform.init();
+  platform.loadingStart();
+  const canvas = document.getElementById('game'),
+    controls = document.getElementById('ui');
+  const audio = new DriftAudio.AudioEngine(platform);
+  const renderer = new DriftArt.Renderer(canvas);
+  let ui, game, time = 0,
+    last = performance.now(),
+    hidden = false,
+    manual = false,
+    adPaused = false,
+    bot = false;
+  let launchTap = false;
+  const keys = new Set();
+  const driveCodes = ['Space', 'KeyD', 'ArrowRight'];
+
+  function emit(name, data) {
+    if (!game) return;
+    if (name === 'state') launchTap = false;
+    if (name === 'state' && data === 'PLAYING') {
+      for (const node of controls.querySelectorAll('.logo,.hint')) {
+        const clone = node.cloneNode(true);
+        if (node.tagName === 'CANVAS') clone.getContext('2d').drawImage(node, 0, 0);
+        clone.classList.add('launchFade');
+        clone.style.pointerEvents = 'none';
+        document.body.appendChild(clone);
+        const fade = clone.animate([{
+          opacity: 1
+        }, {
+          opacity: 0,
+          translate: '0 -32px'
+        }], {
+          duration: 180
+        });
+        fade.onfinish = () => clone.remove();
+      }
+    }
+    renderer.event(game, name, data);
+    if (name !== 'motion') {
+      ui?.event(name, data);
+      audio.event(name);
+    }
+  }
+  game = new DriftGame.Game({
+    platform,
+    emit
+  });
+  ui = new DriftUI.UI(game, audio, controls);
+  audio.setMuted(game.data.muted);
+
+  function render(dt = 0) {
+    time += dt;
+    renderer.draw(game, dt);
+    ui.update(time);
+    audio.update(game);
+  }
+
+  function resize() {
+    renderer.resize(innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1));
+    render();
+  }
+
+  function frame(now) {
+    const dt = Math.max(0, Math.min(.05, (now - last) / 1000));
+    last = now;
+    if (!manual && !hidden && !adPaused) {
+      // Interpret a very short start tap as one launch gesture. A sustained
+      // hold and every later press or release feed the steering integrator directly.
+      game.step(dt, bot ? DriftGame.autoBot : launchTap ? launchInput : undefined);
+      render(dt);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function launchInput(g) {
+    if (g.car.x >= 4) launchTap = false;
+    return launchTap || keys.size > 0;
+  }
+
+  function down(key) {
+    if (game.busy || ui.boostPanel || game.state === 'GARAGE' || hidden) return;
+    launchTap = false;
+    keys.add(key);
+    if (game.state === 'IDLE') game.start(true);
+    else if (game.state === 'OVER') game.retry(true);
+    else if (game.state === 'PAUSED') game.resume(true);
+    else if (game.state === 'PLAYING') game.pressed = true;
+    ui.update(time);
+  }
+
+  function up(key) {
+    if (keys.delete(key) && !keys.size) {
+      launchTap = game.state === 'PLAYING' && game.ticks < 30;
+      game.pressed = launchTap;
+    }
+  }
+
+  function suspend() {
+    keys.clear();
+    game.pause();
+    audio.setHidden(true);
+    ui.update(time);
+  }
+  platform.setPauseHandler(on => {
+    adPaused = on;
+    if (on) {
+      keys.clear();
+      game.pause();
+    }
+    last = performance.now();
+  });
+  window.addEventListener('resize', resize);
+  window.addEventListener('blur', suspend);
+  window.addEventListener('focus', () => audio.setHidden(document.hidden));
+  document.addEventListener('visibilitychange', () => {
+    hidden = document.hidden;
+    if (hidden) suspend();
+    else audio.setHidden(false);
+    last = performance.now();
+  });
+  window.addEventListener('contextmenu', e => e.preventDefault());
+  window.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    audio.unlock();
+    if (e.target.closest('button[data-action="retry"]:enabled')) {
+      e.preventDefault();
+      down('pointer');
+      return;
+    }
+    if (e.target.closest('button,.veil')) return;
+    e.preventDefault();
+    down('pointer');
+  }, {
+    passive: false
+  });
+  window.addEventListener('pointerup', () => up('pointer'));
+  window.addEventListener('pointercancel', () => up('pointer'));
+  controls.addEventListener('click', async e => {
+    const button = e.target.closest('button');
+    if (!button || button.disabled) return;
+    audio.unlock();
+    const task = ui.act(button.dataset.action);
+    ui.update(time);
+    await task;
+    if (document.hidden) suspend();
+    ui.update(time);
+  });
+  window.addEventListener('keydown', e => {
+    if (driveCodes.includes(e.code)) {
+      e.preventDefault();
+      if (!e.repeat) {
+        audio.unlock();
+        down(e.code);
+      }
+    } else if (!e.repeat && (e.code === 'Escape' || e.code === 'KeyP')) {
+      if (ui.boostPanel || game.state === 'GARAGE') ui.act('close');
+      else if (game.state === 'PAUSED') ui.act('resume');
+      else game.pause();
+      ui.update(time);
+    }
+  });
+  window.addEventListener('keyup', e => up(e.code));
+  // Manual stepping uses exactly the same integrator, collision and scoring paths.
+  // The probe returns detached data and never exposes the live save or engine.
+  const bridge = {
+    get state() {
+      return game.snapshot();
+    },
+    getState: () => game.snapshot(),
+    get counters() {
+      return {
+        ...game.stats
+      };
+    },
+    get rects() {
+      return ui.rects();
+    },
+    getLayoutRects: () => ui.rects(),
+    get TrackGenerator() {
+      return DriftTrack.TrackGenerator;
+    },
+    dailySeed: DriftTrack.dailySeed,
+    autoBot: () => DriftGame.autoBot(game),
+    setAutoBot(value) {
+      bot = !!value;
+    },
+    step(ticks = 1, pressed) {
+      if (adPaused) return game.snapshot();
+      manual = true;
+      ticks = Number.isFinite(ticks) ? Math.max(0, Math.floor(ticks)) : 0;
+      for (let i = 0; i < ticks; i++) {
+        if (pressed !== undefined || bot) game.pressed = bot ? DriftGame.autoBot(game) : !!pressed;
+        game.fixedStep();
+        // Two physics ticks make one 60 Hz visual update. Consume a possible
+        // odd tick as well and paint just once, even on long fast-forwards.
+        if (i % 2 === 1 || i === ticks - 1) {
+          renderer.advance(game, (1 + i % 2) * DriftGame.FIXED_DT);
+        }
+      }
+      // Web Animations normally use wall time, which may not move during a batch.
+      if (game.elapsed >= .18) {
+        for (const clone of document.querySelectorAll('.launchFade')) clone.remove();
+      }
+      time += ticks * DriftGame.FIXED_DT;
+      render();
+      return game.snapshot();
+    },
+    resumeClock() {
+      manual = false;
+      last = performance.now();
+    }
+  };
+  Object.defineProperty(root, '__DRIFT_RIDGE_TEST__', {
+    value: Object.freeze(bridge),
+    writable: false,
+    configurable: false
+  });
+  resize();
+  init.then(() => {
+    platform.loadingStop();
+    ui.update(time);
+  });
+  requestAnimationFrame(frame);
+})(globalThis);
+
+</script>
+</body>
+</html>
